@@ -412,9 +412,13 @@ class FileTransferManager(
     }
 
     private fun abortAll(reason: Int) {
-        synchronized(lock) { outgoing }?.let { it.cancelled = true }
-        synchronized(lock) { incoming }?.let { abortIncoming(it.id, Transfer.State.CANCELLED) }
-        if (reason == CANCEL_LINK) log("Hat koptu, aktarım durdu")
+        val out = synchronized(lock) { outgoing }
+        val inc = synchronized(lock) { incoming }
+        out?.let { it.cancelled = true }
+        inc?.let { abortIncoming(it.id, Transfer.State.CANCELLED) }
+        // Yalnizca gercekten suren bir aktarim kesildiyse yaz: hat hic
+        // kurulmamisken (uygulama acilisi) "hat koptu" diye yanlis kayit dusuyordu.
+        if (reason == CANCEL_LINK && (out != null || inc != null)) log("Hat koptu, aktarım durdu")
     }
 
     // ---------- yardımcılar ----------
