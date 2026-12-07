@@ -94,7 +94,9 @@ def main():
         "notes": notlar,
     }
     hedef = os.path.join(SITE, "surum.json")
-    io.open(hedef, "w", encoding="utf-8", newline="\n").write(
+    # Depoda surum.json CRLF ile izleniyor (git ls-files --eol: i/crlf);
+    # LF yazmak her uretimde sahte bir diff yaratiyordu.
+    io.open(hedef, "w", encoding="utf-8", newline="\r\n").write(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
     )
     print("surum.json yazildi: %s (kod %d)" % (ad, kod))
