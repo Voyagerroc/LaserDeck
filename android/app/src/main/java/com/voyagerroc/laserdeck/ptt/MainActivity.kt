@@ -993,6 +993,8 @@ class MainActivity : Activity() {
         if (askPermissionsAfterBoot) {
             askPermissionsAfterBoot = false
             showPermissionRationale()
+        } else if (resumed) {
+            maybePromptFullScreenIntent()
         }
     }
 
@@ -1539,6 +1541,9 @@ class MainActivity : Activity() {
                 Build.VERSION.SDK_INT, canUse, prefs.getBoolean("fsi_reddedildi", false)
             )
         ) return
+        // Ilk acilista izin aciklamasi ve acilis dizisiyle ust uste binmesin:
+        // once zorunlu izinler, sonra (bir sonraki onResume'da) bu oneri.
+        if (!hasRequiredPermissions() || paneBoot.visibility == View.VISIBLE) return
         if (fsiDialogShown) return
         fsiDialogShown = true
         android.app.AlertDialog.Builder(this)
