@@ -15,23 +15,37 @@ anlatılır; burada geliştirici kurulumu ve doğrulama adımları bulunur.
 - SDK yolunu yalnızca yerel `local.properties` (`sdk.dir=...`) veya
   `ANDROID_HOME` ile tanımlayın. İlk senkron bağımlılıkları indirir.
 
+İki dağıtım flavor'ı vardır (aynı applicationId):
+
+- `play`: Google Play. INTERNET izni ve uygulama içi güncelleme YOK.
+  Yayın paketi: `:app:bundlePlayRelease` (AAB).
+- `site`: siteden yan yükleme. Güncelleme denetimi (`src/site/`) ve INTERNET
+  yalnızca burada. Yayın paketi: `:app:assembleSiteRelease` (APK).
+
 Bu dizinden Windows PowerShell:
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --no-daemon
+.\gradlew.bat :app:testPlayDebugUnitTest :app:testSiteDebugUnitTest :app:assemblePlayDebug --no-daemon
 ```
 
 Linux/macOS:
 
 ```sh
 chmod +x gradlew
-./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
+./gradlew :app:testPlayDebugUnitTest :app:testSiteDebugUnitTest :app:assemblePlayDebug --no-daemon
+```
+
+İmzasız yayın derlemesi ve lint (anahtar gerekmez, CI da çalıştırır):
+
+```sh
+./gradlew :app:bundlePlayRelease :app:assembleSiteRelease :app:lintPlayRelease
 ```
 
 JVM testleri cihaz gerektirmez. Debug build release imzalama anahtarı
-gerektirmez. Test raporu `app/build/reports/tests/testDebugUnitTest/`, debug
-APK `app/build/outputs/apk/debug/` altında bulunur. `assembleRelease`
-çıktısının imzalı olduğu varsayılmamalıdır: release imzalama yalnızca yerel
+gerektirmez. Test raporları `app/build/reports/tests/`, debug APK
+`app/build/outputs/apk/play/debug/` altında bulunur. Yayın derlemelerinde R8
+açıktır (`app/proguard-rules.pro`). Yayın çıktısının imzalı olduğu
+varsayılmamalıdır: release imzalama yalnızca yerel
 `keystore.properties` yüklendiğinde yapılandırılır. Anahtarlar repoya girmez.
 
 ## Kaynak haritası
@@ -47,15 +61,20 @@ Yollar `app/src/main/java/com/voyagerroc/laserdeck/ptt/` altındadır.
 | Arama | `call/CallController.kt`, `audio/CallAudioSession.kt` | Tam çift yönlü arama ve cihaz ses işleme |
 | Kayıp ses | `audio/PacketLossConcealer.kt` | Arama oynatımında kısa kayıplar için perde tekrarı/sönme, uzun kayıplar için konfor gürültüsü |
 | Mesaj/fotoğraf | `chat/Messenger.kt`, `files/FileTransferManager.kt` | Teslimat ve aktarım akışları |
-| Ön plan | `PttService.kt` | Bağlantı ve bildirim yaşam döngüsü |
+| Ön plan | `PttService.kt`, `call/ForegroundPolicy.kt` | Bağlantı/bildirim yaşam döngüsü; mikrofon FGS tipi ve tam ekran çağrı kararları |
+| Güncelleme | `update/InstallSource.kt`, `src/site/.../update/UpdateChecker.kt` | Yalnızca site flavor'ında; Play kurulumunda çalışmaz |
 | GPS | `modules/GpsTape.kt`, `geo/Geodesy.kt` | Tek telefonla A–B ölçümü ve belirsizlik bandı |
 
 `PacketLossConcealer` arama sesinde kullanılır; bu, her modülde PLC veya
 belirli cihazlarda ölçülmüş ses kalitesi garantisi değildir. JVM testleri
-protokol, metin, mesajlaşma ve jeodezi alanlarını kapsar; radyo, mikrofon,
+protokol, metin, mesajlaşma, jeodezi, aktarım SHA-256 doğrulaması, ön plan
+servisi tip kararları ve (site) güncelleme denetimini kapsar; radyo, mikrofon,
 yankı iptali ve gerçek mesafe ölçümleri için cihaz testi gerekir.
 
 ## İki telefonla kabul denemesi
+
+Ayrıntılı kontrol listesi: [docs/ACCEPTANCE-TEST.md](../docs/ACCEPTANCE-TEST.md).
+Özet:
 
 1. Test edilen commit, APK SHA-256, Android sürümü ve iki cihaz modelini
    kaydedin; kişisel mesajları veya konumu test kaydına koymayın.

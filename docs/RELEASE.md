@@ -3,15 +3,29 @@
 This checklist prepares reviewable release evidence. It does not publish an
 APK, create a signing key, or establish Google Play/hardware acceptance.
 
+There are two release artifacts from one source tree (same applicationId,
+different signing keys, they cannot be installed over each other):
+
+| Flavor | Command | Artifact | Signed by |
+| --- | --- | --- | --- |
+| `play` | `./gradlew :app:bundlePlayRelease` | `app/build/outputs/bundle/playRelease/app-play-release.aab` | upload key, then Google (Play App Signing) |
+| `site` | `./gradlew :app:assembleSiteRelease` | `app/build/outputs/apk/site/release/app-site-release.apk` | local release key |
+
+The `play` flavor has no INTERNET permission and no in-app updater; only the
+`site` flavor checks `surum.json`. Release builds use R8; keep
+`app/build/outputs/mapping/<variant>/mapping.txt` with each release.
+
 1. Record the source commit, Gradle `versionName`/`versionCode`, build
    command, JDK/SDK versions and actual CI run URL. Match them against
    `android/play/site/surum.json` before a planned distribution update.
-2. Run JVM tests and a debug build as documented in the README. Keep the
+2. Run JVM tests for both flavors, the unsigned release builds and release
+   lint (`:app:testPlayDebugUnitTest :app:testSiteDebugUnitTest
+   :app:bundlePlayRelease :app:lintPlayRelease`; CI runs the same). Keep the
    result separate from the two-phone acceptance results in
-   [android/README.md](../android/README.md).
+   [ACCEPTANCE-TEST.md](ACCEPTANCE-TEST.md).
 3. A maintainer builds/signs the intended release using existing private
    signing material outside Git. Do not replace an established signing
-   identity. An unsigned `assembleRelease` output is not a publishable APK.
+   identity. An unsigned `bundlePlayRelease` / `assembleSiteRelease` output is not publishable.
 4. Inspect the actual release APK's permissions and signature; record its
    exact filename, byte size, SHA-256 and signer certificate SHA-256.
 
