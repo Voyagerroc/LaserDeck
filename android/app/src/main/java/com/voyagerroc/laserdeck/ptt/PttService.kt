@@ -335,9 +335,16 @@ class PttService : Service() {
     fun placeCall() {
         val c = callController ?: return
         if (c.isBusy) return
+        // Hat yoksa CallController.placeCall sessizce vazgecer; mikrofon tipi
+        // de hic eklenmemeli (bos yere mikrofonlu on plan servisi kalmasin).
+        if (transport?.state?.value !is TransportState.Connected) return
         controller?.stopTalking()
         requestMicrophone(ForegroundPolicy.Trigger.USER_PLACE_CALL)
         c.placeCall()
+        // Yaris: hat bu arada koptuysa cagri baslamadi; tipi geri birak.
+        if (!c.isBusy && foreground && micType) {
+            goForeground(withMicrophone = false, allowDowngrade = true)
+        }
     }
 
     /** Kullanıcı gelen çağrıyı yanıtladı (ekrandan ya da bildirimden). */
