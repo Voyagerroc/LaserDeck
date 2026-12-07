@@ -41,7 +41,12 @@ class BootSequence(
      * [lines] satırlarını sırayla yazar, sonra [onDone] çağırır.
      * [skip] ile atlanabilir — kullanıcı ekrana dokunduğunda.
      */
-    fun run(header: List<String>, lines: List<Line>, onDone: () -> Unit) {
+    fun run(
+        header: List<String>,
+        lines: List<Line>,
+        prompt: String = "> HAZIR_",
+        onDone: () -> Unit
+    ) {
         job?.cancel()
         val buffer = SpannableStringBuilder()
         job = scope.launch {
@@ -57,7 +62,7 @@ class BootSequence(
                 delay(LINE_DELAY_MS)
             }
             appendPlain(buffer, "", dimColor)
-            appendPlain(buffer, "> HAZIR_", accentColor)
+            appendPlain(buffer, prompt, accentColor)
             view.text = buffer
             delay(TAIL_DELAY_MS)
             onDone()

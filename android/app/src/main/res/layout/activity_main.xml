@@ -18,6 +18,7 @@
     <!-- === hat okuması === -->
 
     <LinearLayout
+        android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:baselineAligned="false"
@@ -39,7 +40,9 @@
         <com.voyagerroc.laserdeck.ptt.ui.RadarScope
             android:id="@+id/radar"
             android:layout_width="74dp"
-            android:layout_height="74dp" />
+            android:layout_height="74dp"
+            android:contentDescription="@string/radar_desc"
+            android:focusable="true" />
 
         <TextView
             android:id="@+id/txtRadarRange"
@@ -48,7 +51,7 @@
             android:layout_marginTop="3dp"
             android:fontFamily="monospace"
             android:textColor="@color/metin"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/txtRadarTrend"
@@ -57,7 +60,7 @@
             android:fontFamily="monospace"
             android:letterSpacing="0.06"
             android:textColor="@color/soluk"
-            android:textSize="9sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -84,12 +87,20 @@
                 android:textColor="@color/soluk"
                 android:textSize="11sp" />
 
+            <!-- Surum + Hakkinda: dokununca gizlilik politikasi, izinler ve
+                 iletisim. Gorunum kucuk bir etiket; dokunma alani MainActivity'de
+                 TouchDelegate ile 48dp'ye genisletiliyor (yerlesimi itmeden). -->
             <TextView
                 android:id="@+id/txtVersion"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:contentDescription="@string/about_desc"
+                android:focusable="true"
                 android:fontFamily="monospace"
-                android:textColor="@color/cizgi"
+                android:paddingStart="8dp"
+                android:textColor="@color/soluk"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -101,7 +112,7 @@
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:letterSpacing="0.02"
-            android:maxLines="1"
+            android:maxLines="2"
             android:text="@string/status_idle"
             android:textColor="@color/metin"
             android:textSize="20sp" />
@@ -148,7 +159,8 @@
             android:id="@+id/btnUpdate"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:background="@drawable/btn_kapat"
             android:fontFamily="monospace"
             android:minWidth="0dp"
@@ -160,8 +172,8 @@
 
         <TextView
             android:id="@+id/btnUpdateDismiss"
-            android:layout_width="40dp"
-            android:layout_height="38dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/update_dismiss_desc"
@@ -171,6 +183,53 @@
             android:text="@string/update_dismiss"
             android:textColor="@color/soluk"
             android:textSize="18sp" />
+    </LinearLayout>
+
+    <!-- Izin seridi: zorunlu izinler (mikrofon + Bluetooth) yoksa gorunur.
+         Reddedilen izin yalnizca bir toast'la geciliyordu; kullanici BEKLE /
+         BAGLAN dugmeleri devre disi bir ekranda nedenini bilmeden kaliyordu. -->
+    <LinearLayout
+        android:id="@+id/bannerPerm"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_uyari"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/txtPerm"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:text="@string/perm_banner"
+            android:textColor="@color/metin"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnPerm"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/btn_kapat"
+            android:fontFamily="monospace"
+            android:minWidth="0dp"
+            android:minHeight="48dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/perm_grant"
+            android:textColor="@color/lazer"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <!-- === kanal seçimi === -->
@@ -326,20 +385,26 @@
                     android:id="@+id/btnListen"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:background="@drawable/btn_anahat"
                     android:fontFamily="monospace"
                     android:letterSpacing="0.1"
                     android:text="@string/btn_listen"
                     android:textColor="@color/txt_anahat"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeTextType="uniform"
+                    android:maxLines="1" />
 
                 <Button
                     android:id="@+id/btnConnect"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/btn_anahat"
@@ -347,13 +412,18 @@
                     android:letterSpacing="0.1"
                     android:text="@string/btn_connect"
                     android:textColor="@color/txt_anahat"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeTextType="uniform"
+                    android:maxLines="1" />
 
                 <Button
                     android:id="@+id/btnDisconnect"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/btn_anahat"
@@ -361,7 +431,11 @@
                     android:letterSpacing="0.1"
                     android:text="@string/btn_disconnect"
                     android:textColor="@color/txt_anahat"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="9sp"
+                    android:autoSizeTextType="uniform"
+                    android:maxLines="1" />
             </LinearLayout>
 
             <TextView
@@ -397,6 +471,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
+                    android:hint="@string/log_empty"
+                    android:textColorHint="@color/soluk"
                     android:lineSpacingExtra="2dp"
                     android:textColor="@color/soluk"
                     android:textSize="11sp" />
@@ -406,7 +482,8 @@
                 android:id="@+id/btnCall"
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
+                android:layout_height="wrap_content"
+                android:minHeight="50dp"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/btn_anahat"
                 android:enabled="false"
@@ -420,7 +497,8 @@
                 android:id="@+id/btnPtt"
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="match_parent"
-                android:layout_height="132dp"
+                android:layout_height="wrap_content"
+                android:minHeight="132dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/btn_ptt"
                 android:enabled="false"
@@ -489,7 +567,8 @@
                     android:id="@+id/btnBoardPublish"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/btn_kapat"
                     android:fontFamily="monospace"
@@ -554,7 +633,8 @@
                     android:id="@+id/btnCarrierPost"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/btn_kapat"
                     android:fontFamily="monospace"
@@ -599,7 +679,8 @@
                     android:id="@+id/btnShowBeacon"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:background="@drawable/btn_anahat"
                     android:fontFamily="monospace"
@@ -614,7 +695,8 @@
                     android:id="@+id/btnShowStrobe"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/btn_anahat"
@@ -630,7 +712,8 @@
                     android:id="@+id/btnShowPulse"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/btn_anahat"
@@ -654,7 +737,8 @@
                     android:id="@+id/btnShowAudio"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:background="@drawable/btn_anahat"
                     android:fontFamily="monospace"
@@ -669,7 +753,8 @@
                     android:id="@+id/btnShowStop"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/btn_anahat"
@@ -715,7 +800,8 @@
                     android:id="@+id/btnVaultUnlock"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:background="@drawable/btn_anahat"
                     android:fontFamily="monospace"
@@ -730,7 +816,8 @@
                     android:id="@+id/btnVaultLock"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/btn_anahat"
@@ -746,7 +833,8 @@
                     android:id="@+id/btnVaultAdd"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/btn_anahat"
@@ -794,7 +882,8 @@
                     android:id="@+id/btnTapePower"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1"
                     android:background="@drawable/btn_anahat"
                     android:fontFamily="monospace"
@@ -809,7 +898,8 @@
                     android:id="@+id/btnTapeMark"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_weight="1.4"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/btn_lazer"
@@ -882,8 +972,8 @@
                 android:fontFamily="monospace"
                 android:lineSpacingExtra="3dp"
                 android:text="@string/mod_tape_hint"
-                android:textColor="@color/cizgi"
-                android:textSize="10sp" />
+                android:textColor="@color/soluk"
+                android:textSize="11sp" />
 
             </LinearLayout>
         </ScrollView>
@@ -958,8 +1048,8 @@
 
                 <TextView
                     android:id="@+id/btnTransferCancel"
-                    android:layout_width="40dp"
-                    android:layout_height="32dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
                     android:contentDescription="@string/photo_cancel"
@@ -984,8 +1074,8 @@
 
                 <ImageButton
                     android:id="@+id/btnPhoto"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/photo_send"
                     android:scaleType="centerInside"
@@ -1014,7 +1104,7 @@
                 <ImageButton
                     android:id="@+id/btnSend"
                     android:layout_width="52dp"
-                    android:layout_height="46dp"
+                    android:layout_height="48dp"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/chat_send"
                     android:scaleType="centerInside"
@@ -1089,7 +1179,7 @@
             android:letterSpacing="0.08"
             android:lineSpacingExtra="3dp"
             android:textColor="@color/soluk"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <!-- Ses seviyeleri: hattin gercekten ses tasidigini gosterir -->
         <LinearLayout
@@ -1107,7 +1197,7 @@
                 android:letterSpacing="0.16"
                 android:text="@string/call_you"
                 android:textColor="@color/soluk"
-                android:textSize="10sp" />
+                android:textSize="11sp" />
 
             <com.voyagerroc.laserdeck.ptt.ui.LevelMeter
                 android:id="@+id/meterMic"
@@ -1125,7 +1215,7 @@
                 android:letterSpacing="0.16"
                 android:maxLines="1"
                 android:textColor="@color/soluk"
-                android:textSize="10sp" />
+                android:textSize="11sp" />
 
             <com.voyagerroc.laserdeck.ptt.ui.LevelMeter
                 android:id="@+id/meterRemote"
@@ -1152,7 +1242,8 @@
                 android:id="@+id/btnMute"
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="0dp"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
                 android:layout_weight="1"
                 android:background="@drawable/btn_anahat"
                 android:fontFamily="monospace"
@@ -1165,7 +1256,8 @@
                 android:id="@+id/btnSpeaker"
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="0dp"
-                android:layout_height="52dp"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:background="@drawable/btn_anahat"
@@ -1186,7 +1278,8 @@
                 android:id="@+id/btnHangUp"
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="0dp"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
+                android:minHeight="60dp"
                 android:layout_weight="1"
                 android:background="@drawable/btn_kapat"
                 android:fontFamily="monospace"
@@ -1199,7 +1292,8 @@
                 android:id="@+id/btnAnswer"
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="0dp"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
+                android:minHeight="60dp"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:background="@drawable/btn_dolu"
@@ -1274,7 +1368,7 @@
             android:gravity="center"
             android:letterSpacing="0.12"
             android:textColor="@color/soluk"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <View
             android:layout_width="match_parent"
@@ -1289,14 +1383,15 @@
             android:fontFamily="monospace"
             android:lineSpacingExtra="3dp"
             android:text="@string/measure_hint"
-            android:textColor="@color/cizgi"
-            android:textSize="10sp" />
+            android:textColor="@color/soluk"
+            android:textSize="11sp" />
 
         <Button
             android:id="@+id/btnMeasureRun"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
+            android:layout_height="wrap_content"
+            android:minHeight="54dp"
             android:background="@drawable/btn_kapat"
             android:fontFamily="monospace"
             android:letterSpacing="0.12"
@@ -1308,7 +1403,8 @@
             android:id="@+id/btnMeasureCalibrate"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="wrap_content"
+            android:minHeight="50dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/btn_anahat"
             android:fontFamily="monospace"
@@ -1321,7 +1417,8 @@
             android:id="@+id/btnMeasureClose"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="match_parent"
-            android:layout_height="46dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="10dp"
             android:background="@android:color/transparent"
             android:fontFamily="monospace"

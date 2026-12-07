@@ -210,4 +210,36 @@
     <string name="mod_tape_fail_few">YETERSİZ FIX · hareketsiz dur, açık alanda tekrar dene</string>
     <string name="mod_tape_need_fine">Kesin konum izni gerekiyor: yaklaşık konumla GPS çalışmaz.</string>
     <string name="mod_tape_hint">// tek fix ±3–5 m; iki noktanın FARKI daha iyi:\n// uydu, yörünge ve iyonosfer hatası ikisinde de aynı,\n// farkta sadeleşir. kalan hata ± olarak yazılır.\n// yükseklik hesaba katılmaz. hatasız ölçüm yok, dürüst ölçüm var.</string>
+    <!-- UX gecisi (kapali test hazirligi): izinler, hakkinda, bos durumlar -->
+    <string name="radar_desc">Radar: mesafe ölçümünü aç</string>
+    <string name="about_desc">Hakkında, gizlilik ve izinler</string>
+    <string name="version_label">v%1$s [i]</string>
+    <string name="log_empty">// günlük boş · BEKLE ya da BAĞLAN ile başlayın</string>
+    <string name="status_need_perm">İZİN GEREKLİ</string>
+    <string name="spinner_need_perm">İzin verilmeden eşleşmiş cihazlar listelenemez</string>
+    <string name="perm_banner">Telsiz ve çağrı için mikrofon ile Yakındaki cihazlar (Bluetooth) izni gerekli.</string>
+    <string name="perm_grant">[ İZİN VER ]</string>
+    <string name="perm_settings">[ AYARLAR ]</string>
+    <string name="perm_title">İzinler</string>
+    <string name="perm_body">LaserDeck iki telefonu doğrudan Bluetooth ile bağlar. Şunları isteyeceğiz:\n\n• Mikrofon: bas-konuş ve sesli çağrı.\n• Yakındaki cihazlar (Bluetooth): eşleşmiş telefona bağlanmak ve radar.\n• Bildirimler: hat açıkken kalıcı bildirim ve gelen çağrı.\n\nKonum burada istenmez; yalnızca GPS şerit metre modülünü açarsanız sorulur. Ses ve mesajlar yalnızca iki telefon arasında gider.</string>
+    <string name="perm_continue">Devam</string>
+    <string name="perm_later">Şimdi değil</string>
+    <string name="perm_blocked_body">Mikrofon ya da Yakındaki cihazlar izni kalıcı olarak reddedildi. Uygulama ayarlarında İzinler bölümünden açın.</string>
+    <string name="perm_open_settings">Ayarları aç</string>
+    <string name="about_title">LaserDeck PTT</string>
+    <string name="about_body">Sürüm %1$s\n\nİki Android telefonu Bluetooth ile doğrudan bağlayan bas-konuş telsizi. Hesap, sunucu ya da reklam yok; ses, mesaj ve dosyalar yalnızca iki telefon arasında gider. Sohbet geçmişi yalnızca bu cihazda saklanır ve uygulama kaldırılınca silinir.\n\nİletişim: erol@voyagerroctechnologies.com</string>
+    <string name="about_privacy">Gizlilik politikası</string>
+    <string name="about_permissions">İzinler</string>
+    <string name="about_close">Kapat</string>
+    <string name="link_open_failed">Bağlantı açılamadı: %1$s</string>
+    <string name="nopeer_title">Eşleşmiş cihaz yok</string>
+    <string name="nopeer_body">Önce iki telefonu Android Ayarlar &gt; Bluetooth bölümünden eşleştirin, sonra buraya dönün. Liste kendiliğinden yenilenir.</string>
+    <string name="bt_off_title">Bluetooth kapalı</string>
+    <string name="bt_off_body">Bağlanmak için Bluetooth\'u açın. Ayarlardan döndüğünüzde liste yenilenir.</string>
+    <string name="open_bt_settings">Bluetooth ayarları</string>
+    <string name="mod_board_live">&gt; YAYINDA: %1$s</string>
+    <string name="mod_board_limit">// sınır %1$d bayt</string>
+    <string name="file_fallback">dosya</string>
+    <string name="photo_fallback">foto</string>
+    <string name="boot_prompt">&gt; HAZIR_</string>
 </resources>

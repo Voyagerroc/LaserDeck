@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cihaz secici satiri: uygulamanin geri kalaniyla ayni monospace dili.
+     Sistem varsayilani (simple_spinner_dropdown_item) farkli bir yazi tipiyle
+     ve 18sp'de geliyordu, uzun "eslesmis cihaz yok" metni tasiyordu. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/text1"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:fontFamily="monospace"
+    android:gravity="center_vertical"
+    android:maxLines="2"
+    android:minHeight="48dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:textColor="@color/metin"
+    android:textSize="14sp" />

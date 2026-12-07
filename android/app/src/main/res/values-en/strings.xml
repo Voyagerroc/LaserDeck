@@ -211,4 +211,36 @@
     <string name="mod_tape_fail_few">NOT ENOUGH FIXES · hold still and retry in the open</string>
     <string name="mod_tape_need_fine">Precise location is required: GPS does not work with approximate location.</string>
     <string name="mod_tape_hint">// a single fix is ±3–5 m; the DIFFERENCE of two points is better:\n// satellite, orbit and ionosphere errors are the same in both\n// and cancel in the difference. the remaining error is shown as ±.\n// altitude is ignored. no measurement is error-free; this one is honest.</string>
+    <!-- UX pass (closed-test readiness): permissions, about, empty states -->
+    <string name="radar_desc">Radar: open distance measurement</string>
+    <string name="about_desc">About, privacy and permissions</string>
+    <string name="version_label">v%1$s [i]</string>
+    <string name="log_empty">// log is empty · start with WAIT or CONNECT</string>
+    <string name="status_need_perm">PERMISSION NEEDED</string>
+    <string name="spinner_need_perm">Grant permissions to list paired devices</string>
+    <string name="perm_banner">Radio and calls need the microphone and Nearby devices (Bluetooth) permissions.</string>
+    <string name="perm_grant">[ GRANT ]</string>
+    <string name="perm_settings">[ SETTINGS ]</string>
+    <string name="perm_title">Permissions</string>
+    <string name="perm_body">LaserDeck links two phones directly over Bluetooth. We will ask for:\n\n• Microphone: push-to-talk and voice calls.\n• Nearby devices (Bluetooth): connecting to the paired phone and the radar.\n• Notifications: the ongoing notification while the link is open, and incoming calls.\n\nLocation is not requested here; it is asked only if you turn on the GPS tape measure module. Voice and messages travel only between the two phones.</string>
+    <string name="perm_continue">Continue</string>
+    <string name="perm_later">Not now</string>
+    <string name="perm_blocked_body">The microphone or Nearby devices permission was permanently denied. Turn it on under Permissions in the app settings.</string>
+    <string name="perm_open_settings">Open settings</string>
+    <string name="about_title">LaserDeck PTT</string>
+    <string name="about_body">Version %1$s\n\nA push-to-talk radio that links two Android phones directly over Bluetooth. No account, no server, no ads; voice, messages and files travel only between the two phones. Chat history is stored only on this device and is deleted when the app is uninstalled.\n\nContact: erol@voyagerroctechnologies.com</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_permissions">Permissions</string>
+    <string name="about_close">Close</string>
+    <string name="link_open_failed">Could not open link: %1$s</string>
+    <string name="nopeer_title">No paired device</string>
+    <string name="nopeer_body">First pair the two phones under Android Settings &gt; Bluetooth, then come back. The list refreshes by itself.</string>
+    <string name="bt_off_title">Bluetooth is off</string>
+    <string name="bt_off_body">Turn Bluetooth on to connect. The list refreshes when you come back from Settings.</string>
+    <string name="open_bt_settings">Bluetooth settings</string>
+    <string name="mod_board_live">&gt; ON AIR: %1$s</string>
+    <string name="mod_board_limit">// limit %1$d bytes</string>
+    <string name="file_fallback">file</string>
+    <string name="photo_fallback">photo</string>
+    <string name="boot_prompt">&gt; READY_</string>
 </resources>
