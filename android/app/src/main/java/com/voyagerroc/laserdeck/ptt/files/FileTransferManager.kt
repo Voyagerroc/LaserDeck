@@ -298,7 +298,7 @@ class FileTransferManager(
 
         val job = IncomingJob(
             id = id, name = sanitize(name), size = size, sha = sha,
-            temp = temp, out = out, digest = MessageDigest.getInstance("SHA-256")
+            temp = temp, out = out, digest = TransferIntegrity.newDigest()
         )
         synchronized(lock) { incoming = job }
         emitIncoming(job, Transfer.State.RUNNING)
@@ -344,7 +344,7 @@ class FileTransferManager(
 
         // Bit birebir aynılık ispatlanmalı: özet tutmuyorsa dosya çöp.
         val actual = job.digest.digest()
-        if (!actual.contentEquals(job.sha)) {
+        if (!TransferIntegrity.verify(job.sha, actual)) {
             log("Aktarım doğrulanamadı — dosya atıldı")
             runCatching { job.temp.delete() }
             synchronized(lock) { incoming = null }
@@ -430,18 +430,9 @@ class FileTransferManager(
         }
     }.getOrNull()
 
-    private fun digestOf(uri: Uri): ByteArray {
-        val md = MessageDigest.getInstance("SHA-256")
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            val buf = ByteArray(64 * 1024)
-            while (true) {
-                val n = input.read(buf)
-                if (n <= 0) break
-                md.update(buf, 0, n)
-            }
-        } ?: throw IllegalStateException("akış açılamadı")
-        return md.digest()
-    }
+    private fun digestOf(uri: Uri): ByteArray =
+        context.contentResolver.openInputStream(uri)?.use { TransferIntegrity.sha256(it) }
+            ?: throw IllegalStateException("akış açılamadı")
 
     private fun sendCancel(id: Int, reason: Int) {
         transport.send(
@@ -465,8 +456,7 @@ class FileTransferManager(
     }
 
     /** Karşı taraftan gelen ad dosya sistemine yön veremesin. */
-    private fun sanitize(name: String): String =
-        name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { "foto.jpg" }
+    private fun sanitize(name: String): String = TransferIntegrity.sanitizeName(name)
 
     private fun mimeFor(name: String): String = when {
         name.endsWith(".png", true) -> "image/png"

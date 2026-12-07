@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yalnızca "site" (yan yükleme) dağıtımı. Play sürümünde bu izin YOKTUR. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- İnternet YALNIZCA sürüm denetimi için: tek bir HTTPS GET ile
+         "daha yeni sürüm var mı?" sorulur. Ne kullanıcı verisi ne tanımlayıcı
+         ne de istatistik gönderilir; ses ve mesajlar asla cihazdan çıkmaz.
+         Uygulamanın kendi işi (telsiz, çağrı, mesaj) internetsiz çalışır. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+</manifest>

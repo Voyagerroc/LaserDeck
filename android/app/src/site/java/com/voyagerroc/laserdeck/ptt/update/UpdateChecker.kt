@@ -1,13 +1,17 @@
 package com.voyagerroc.laserdeck.ptt.update
 
 import android.content.Context
-import android.content.pm.PackageManager
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Sürüm denetimi.
+ * Sürüm denetimi — YALNIZCA "site" dağıtımında derlenir (src/site/).
+ *
+ * Play sürümünde bu sınıf ve INTERNET izni hiç yoktur: Play'den kurulan bir
+ * uygulama kendini Play dışından güncelleyemez ya da kullanıcıyı Play dışı bir
+ * APK'ya yönlendiremez. Ek önlem olarak [UpdatePrompt] kurulum kaynağına da
+ * bakar (bkz. [InstallSource]).
  *
  * Uygulamanın işi tamamen çevrimdışı; internet YALNIZCA "daha yeni bir sürüm
  * var mı?" sorusunu sormak için kullanılır. Giden istek tek bir HTTPS GET'tir,
@@ -15,27 +19,64 @@ import java.net.URL
  * başarısız olursa sessizce vazgeçilir — hat yokken uygulama hiç fark etmez.
  *
  * Kurulumu uygulama YAPMAZ. Kendi APK'sını indirip kuran bir uygulama
- * REQUEST_INSTALL_PACKAGES iznine muhtaç olurdu; Google Play bu izni yalnızca
- * çekirdek işi uygulama kurmak olan mağazalara veriyor. Bunun yerine indirme
+ * REQUEST_INSTALL_PACKAGES iznine muhtaç olurdu. Bunun yerine indirme
  * bağlantısı sisteme devrediliyor, kurulumu Android'in kendi yükleyicisi
  * yapıyor.
  */
 class UpdateChecker(private val context: Context) {
 
     companion object {
-        private const val MANIFEST_URL =
-            "https://laserdeck-ptt.voyagerroc.workers.dev/surum.json"
+        const val ORIGIN = "https://laserdeck-ptt.voyagerroc.workers.dev/"
+        private const val MANIFEST_URL = ORIGIN + "surum.json"
 
         private const val PREFS = "guncelleme"
         private const val KEY_LAST_CHECK = "son_kontrol"
         private const val KEY_DISMISSED = "reddedilen_kod"
 
         /** Aynı gün defalarca sormaya gerek yok. */
-        private const val CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
+        const val CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
 
         private const val TIMEOUT_MS = 6000
         /** Kötü niyetli/bozuk bir yanıt belleği doldurmasın. */
-        private const val MAX_BYTES = 8 * 1024
+        const val MAX_BYTES = 8 * 1024
+
+        /**
+         * Sunucu yanıtını yorumlar. Saf işlev: ağ ve Android'e dokunmaz, bu
+         * yüzden JVM testinde doğrudan sınanır.
+         *
+         * null döner: yanıt bozuksa, sürüm kurulu olandan yeni değilse,
+         * kullanıcı bu sürümü reddettiyse ya da bağlantı bizim kökenimizden
+         * değilse (bozuk/değiştirilmiş bir yanıt kullanıcıyı yabancı bir
+         * dosyaya yollamasın).
+         */
+        fun parse(body: String, currentCode: Int, dismissedCode: Int): Update? {
+            if (body.length > MAX_BYTES) return null
+            val update = runCatching {
+                val o = JSONObject(body)
+                Update(
+                    versionCode = o.getInt("versionCode"),
+                    versionName = o.getString("versionName"),
+                    apkUrl = o.getString("apk"),
+                    notes = o.optString("notes")
+                )
+            }.getOrNull() ?: return null
+
+            if (!isNewer(update.versionCode, currentCode)) return null
+            if (update.versionCode == dismissedCode) return null
+            if (!isTrustedUrl(update.apkUrl)) return null
+            return update
+        }
+
+        /** Yalnızca kesin olarak daha büyük sürüm kodu yenidir. */
+        fun isNewer(remoteCode: Int, currentCode: Int): Boolean = remoteCode > currentCode
+
+        /** Bağlantı bizim kökenimizle başlamalı ve bir .apk dosyası göstermeli. */
+        fun isTrustedUrl(url: String): Boolean =
+            url.startsWith(ORIGIN) && url.length > ORIGIN.length &&
+                    !url.contains("..") && url.endsWith(".apk")
+
+        fun dueForCheck(now: Long, lastCheck: Long): Boolean =
+            now - lastCheck > CHECK_INTERVAL_MS
     }
 
     data class Update(val versionCode: Int, val versionName: String, val apkUrl: String, val notes: String)
@@ -58,35 +99,18 @@ class UpdateChecker(private val context: Context) {
      * null döner.
      */
     fun check(force: Boolean = false): Update? {
-        if (!force && !dueForCheck()) return null
+        if (!force && !dueForCheck(System.currentTimeMillis(), prefs.getLong(KEY_LAST_CHECK, 0L))) {
+            return null
+        }
         val body = fetch() ?: return null
         prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
-
-        val update = runCatching {
-            val o = JSONObject(body)
-            Update(
-                versionCode = o.getInt("versionCode"),
-                versionName = o.getString("versionName"),
-                apkUrl = o.getString("apk"),
-                notes = o.optString("notes")
-            )
-        }.getOrNull() ?: return null
-
-        if (update.versionCode <= currentCode) return null
-        if (update.versionCode == prefs.getInt(KEY_DISMISSED, -1)) return null
-        // Sadece kendi sunucumuzdan gelen bağlantı kabul edilir: bozuk ya da
-        // değiştirilmiş bir yanıt kullanıcıyı yabancı bir dosyaya yollamasın.
-        if (!update.apkUrl.startsWith("https://laserdeck-ptt.voyagerroc.workers.dev/")) return null
-        return update
+        return parse(body, currentCode, prefs.getInt(KEY_DISMISSED, -1))
     }
 
     /** Kullanıcı "şimdi değil" derse bu sürüm bir daha sorulmaz. */
     fun dismiss(versionCode: Int) {
         prefs.edit().putInt(KEY_DISMISSED, versionCode).apply()
     }
-
-    private fun dueForCheck(): Boolean =
-        System.currentTimeMillis() - prefs.getLong(KEY_LAST_CHECK, 0L) > CHECK_INTERVAL_MS
 
     private fun fetch(): String? = runCatching {
         val conn = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
@@ -112,8 +136,4 @@ class UpdateChecker(private val context: Context) {
             runCatching { conn.disconnect() }
         }
     }.getOrNull()
-
-    /** Kurulu sürüm okunamadıysa güncelleme önerilmez. */
-    fun packageManagerAvailable(): Boolean =
-        runCatching { context.packageManager != null }.getOrDefault(false)
 }

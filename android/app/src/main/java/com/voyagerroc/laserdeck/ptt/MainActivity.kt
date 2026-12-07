@@ -47,7 +47,7 @@ import com.voyagerroc.laserdeck.ptt.ui.BootSequence
 import com.voyagerroc.laserdeck.ptt.ui.RadarScope
 import com.voyagerroc.laserdeck.ptt.ui.LevelMeter
 import com.voyagerroc.laserdeck.ptt.ui.MessageAdapter
-import com.voyagerroc.laserdeck.ptt.update.UpdateChecker
+import com.voyagerroc.laserdeck.ptt.update.UpdatePrompt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -201,6 +201,7 @@ class MainActivity : Activity() {
             val svc = (binder as PttService.LocalBinder).service
             service = svc
             svc.chatVisible = resumed && tab == Tab.CHAT
+            svc.setUiVisible(resumed)
             if (svc.chatVisible) svc.clearMessageNotification()
             wireService(svc)
         }
@@ -541,16 +542,16 @@ class MainActivity : Activity() {
         val carrier = service?.carrier ?: return
         val items = carrier.items.value
         txtCarrierOut.text = buildString {
-            append("// bu oturumda ").append(carrier.forwarded.value)
-            append(" mesaj ileri tasindi\n\n")
+            append(getString(R.string.mod_carrier_forwarded, carrier.forwarded.value))
+            append("\n\n")
             if (items.isEmpty()) {
                 append(getString(R.string.mod_carrier_empty))
             } else {
                 items.forEach { p ->
                     append(if (p.mine) "◆ " else "◇ ")
                     append(p.text)
-                    append("  [").append(p.hops).append(" sıçrama · kalan ")
-                    append(p.ttl).append("]\n")
+                    append("  ").append(getString(R.string.mod_carrier_hops, p.hops, p.ttl))
+                    append("\n")
                 }
             }
         }
@@ -563,9 +564,9 @@ class MainActivity : Activity() {
         val st = svc.show?.state?.value
         txtShowOut.text = when {
             st != null && st.running ->
-                getString(R.string.mod_show_running, st.mode.name) +
-                        "\n// eşitleme ±" + st.accuracyMs + " ms" +
-                        (if (st.master) "\n// bu cihaz başlattı" else "\n// karşı cihaz başlattı")
+                getString(R.string.mod_show_running, st.mode.name) + "\n" +
+                        getString(R.string.mod_show_accuracy, st.accuracyMs) + "\n" +
+                        getString(if (st.master) R.string.mod_show_master else R.string.mod_show_slave)
             sync != null && sync.ready ->
                 getString(R.string.mod_show_ready, sync.accuracyMs)
             else -> getString(R.string.mod_show_idle)
@@ -592,7 +593,7 @@ class MainActivity : Activity() {
             )
             if (st == ProximityVault.State.UNLOCKED) {
                 append("\n")
-                if (entries.isEmpty()) append("\n// kasa boş")
+                if (entries.isEmpty()) append("\n").append(getString(R.string.mod_vault_empty))
                 else entries.forEach { e ->
                     append("\n▸ ").append(e.name).append("  ").append(e.bytes / 1024).append(" KB")
                 }
@@ -851,37 +852,12 @@ class MainActivity : Activity() {
     // ---------- guncelleme ----------
 
     /**
-     * Yeni surum var mi diye sorar ve varsa seridi gosterir.
-     *
-     * Kurulumu uygulama YAPMAZ: APK baglantisi sisteme devredilir, indirmeyi ve
-     * kurmayi Android'in kendi yukleyicisi yapar. Kendi APK'sini kuran bir
-     * uygulama REQUEST_INSTALL_PACKAGES istemek zorunda kalirdi ve Play bu izni
-     * yalnizca magaza uygulamalarina veriyor.
-     *
-     * Ag yoksa ya da istek dusesse hicbir sey olmaz - sessizce vazgecilir.
+     * Uygulama ici surum denetimi YALNIZCA "site" (yan yukleme) dagitiminda
+     * vardir; Play dagitiminda [UpdatePrompt] hicbir sey yapmaz ve INTERNET
+     * izni de yoktur. Play'den kurulan uygulamayi guncellemek Play'in isidir.
      */
     private fun checkForUpdate() {
-        uiScope.launch {
-            val checker = UpdateChecker(this@MainActivity)
-            val update = withContext(Dispatchers.IO) {
-                runCatching { checker.check() }.getOrNull()
-            } ?: return@launch
-
-            txtUpdate.text = getString(R.string.update_available, update.versionName)
-            bannerUpdate.visibility = View.VISIBLE
-            btnUpdate.setOnClickListener {
-                runCatching {
-                    startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(update.apkUrl))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }.onFailure { toast(getString(R.string.update_failed)) }
-            }
-            btnUpdateDismiss.setOnClickListener {
-                checker.dismiss(update.versionCode)
-                bannerUpdate.visibility = View.GONE
-            }
-        }
+        UpdatePrompt.start(this, uiScope, bannerUpdate, txtUpdate, btnUpdate, btnUpdateDismiss)
     }
 
     // ---------- acilis dizisi ----------
@@ -936,7 +912,7 @@ class MainActivity : Activity() {
             seq.run(
                 header = listOf(
                     "LASERDECK OS $surum",
-                    "VOYAGERROC · RF/OPTİK HAT YIĞINI",
+                    getString(R.string.boot_banner),
                     "────────────────────────────────"
                 ),
                 lines = listOf(
@@ -971,9 +947,11 @@ class MainActivity : Activity() {
                 requestPermissions(allRequestedPermissions(), REQ_PERMISSIONS)
                 return@setOnClickListener
             }
-            service?.callController?.placeCall()
+            // Servis uzerinden: mikrofon tipli on plan servisi kullanici
+            // etkilesimi aninda (uygulama ondeyken) yukseltilir.
+            service?.placeCall()
         }
-        btnAnswer.setOnClickListener { service?.callController?.answer() }
+        btnAnswer.setOnClickListener { service?.answerCall() }
         btnHangUp.setOnClickListener { service?.callController?.hangUp() }
         btnMute.setOnClickListener {
             val c = service?.callController ?: return@setOnClickListener
@@ -1322,12 +1300,67 @@ class MainActivity : Activity() {
         if (hasRequiredPermissions()) onPermissionsReady()
         refreshPtt()
         service?.tape?.setVisible(true)
+        service?.setUiVisible(true)
+        maybePromptFullScreenIntent()
+    }
+
+    // ---------- tam ekran cagri izni (API 34+) ----------
+
+    /**
+     * Android 14+ gelen cagri ekraninin kilit ekraninda acilmasi icin
+     * USE_FULL_SCREEN_INTENT izni kullanici tarafindan kapatilabiliyor. Kapaliysa
+     * cagri yine ust bildirim olarak gelir; kullaniciya bir kez sorulur ve
+     * ayar sayfasina goturulur. "Simdi degil" derse bir daha sorulmaz.
+     */
+    private fun maybePromptFullScreenIntent() {
+        val prefs = getSharedPreferences("izinler", Context.MODE_PRIVATE)
+        val canUse = if (Build.VERSION.SDK_INT >= 34) {
+            runCatching {
+                getSystemService(android.app.NotificationManager::class.java)
+                    ?.canUseFullScreenIntent() == true
+            }.getOrDefault(true)
+        } else true
+        if (!com.voyagerroc.laserdeck.ptt.call.ForegroundPolicy.shouldPromptFullScreenIntent(
+                Build.VERSION.SDK_INT, canUse, prefs.getBoolean("fsi_reddedildi", false)
+            )
+        ) return
+        if (fsiDialogShown) return
+        fsiDialogShown = true
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.fsi_prompt_title)
+            .setMessage(R.string.fsi_prompt_body)
+            .setPositiveButton(R.string.fsi_prompt_open) { _, _ -> openFullScreenIntentSettings() }
+            .setNegativeButton(R.string.fsi_prompt_later) { _, _ ->
+                prefs.edit().putBoolean("fsi_reddedildi", true).apply()
+            }
+            .show()
+    }
+
+    private var fsiDialogShown = false
+
+    private fun openFullScreenIntentSettings() {
+        if (Build.VERSION.SDK_INT < 34) return
+        runCatching {
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+                    .setData(Uri.parse("package:$packageName"))
+            )
+        }.onFailure {
+            // Bazi ureticiler bu sayfayi sunmuyor: uygulama bildirim ayarlarina dus.
+            runCatching {
+                startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                )
+            }.onFailure { toast(getString(R.string.fsi_settings_failed)) }
+        }
     }
 
     override fun onPause() {
         super.onPause()
         resumed = false
         service?.chatVisible = false
+        service?.setUiVisible(false)
         // Konum alicisi yalnizca ekran ondeyken acik: arka planda konum okunmaz.
         service?.tape?.setVisible(false)
     }
@@ -1373,7 +1406,7 @@ class MainActivity : Activity() {
 
         serviceJobs += uiScope.launch {
             transport.state.collect { s ->
-                txtStatus.text = PttService.stateText(s)
+                txtStatus.text = PttService.stateText(this@MainActivity, s)
                 viewLinkRule.setBackgroundColor(
                     getColor(if (s is TransportState.Connected) R.color.lazer else R.color.cizgi)
                 )
@@ -1384,6 +1417,13 @@ class MainActivity : Activity() {
         }
         serviceJobs += uiScope.launch {
             svc.logs.collect { msg -> appendLog(msg) }
+        }
+        // Servis uyarilari (ör. cagri mikrofonu on plan servisine eklenemedi)
+        // sessizce yutulmaz: kullaniciya gosterilir.
+        serviceJobs += uiScope.launch {
+            svc.alerts.collect { res ->
+                Toast.makeText(this@MainActivity, res, Toast.LENGTH_LONG).show()
+            }
         }
         serviceJobs += uiScope.launch {
             svc.pttEvents.collect { refreshPtt() }

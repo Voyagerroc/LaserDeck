@@ -5,6 +5,9 @@
     <!-- durum -->
     <string name="label_link">HAT</string>
     <string name="status_idle">BOŞTA</string>
+    <string name="status_listening">BEKLENİYOR</string>
+    <string name="status_connecting">BAĞLANIYOR · %1$s</string>
+    <string name="status_connected">BAĞLI · %1$s</string>
     <string name="status_no_bluetooth">BU CİHAZDA BLUETOOTH YOK</string>
     <string name="status_bt_off">BLUETOOTH KAPALI</string>
     <string name="status_no_adapter">BLUETOOTH ADAPTÖRÜ YOK</string>
@@ -66,6 +69,21 @@
     <string name="msg_delivered">TESLİM</string>
     <string name="notif_new_message">Yeni mesaj</string>
 
+    <!-- bildirim kanalları -->
+    <string name="notif_channel_link">PTT bağlantısı</string>
+    <string name="notif_channel_message">Gelen mesaj</string>
+    <string name="notif_channel_call">Çağrı</string>
+    <string name="notif_close">Kapat</string>
+
+    <!-- çağrı mikrofonu / tam ekran izni -->
+    <string name="fgs_mic_failed_title">Çağrı mikrofonu kısıtlı</string>
+    <string name="fgs_mic_failed">Android, çağrı mikrofonunu arka planda açık tutmaya izin vermedi. Ekran kapanınca sesiniz kesilebilir: LaserDeck\'i açık tutun.</string>
+    <string name="fsi_prompt_title">Gelen çağrı ekranı</string>
+    <string name="fsi_prompt_body">Gelen çağrının kilit ekranında tam ekran açılması için \"Tam ekran bildirimler\" izni kapalı. Kapalı kalırsa çağrı yalnızca üst bildirim olarak görünür.</string>
+    <string name="fsi_prompt_open">AYARLARI AÇ</string>
+    <string name="fsi_prompt_later">ŞİMDİ DEĞİL</string>
+    <string name="fsi_settings_failed">Ayar sayfası açılamadı.</string>
+
     <!-- açılış dizisi -->
     <string name="boot_kernel">çekirdek</string>
     <string name="boot_frame">çerçeve katmanı</string>
@@ -80,6 +98,7 @@
     <string name="boot_ready">hazır</string>
     <string name="boot_records">%1$d kayıt</string>
     <string name="boot_devices">%1$d cihaz</string>
+    <string name="boot_banner">VOYAGERROC · RF/OPTİK HAT YIĞINI</string>
 
     <!-- güncelleme -->
     <string name="update_available">[!] YENİ SÜRÜM %1$s HAZIR</string>
@@ -156,6 +175,12 @@
     <string name="mod_show_idle">// saat eşitlemesi bekleniyor</string>
     <string name="mod_show_ready">// eşitleme hazır · ±%1$d ms</string>
     <string name="mod_show_running">// gösteri sürüyor: %1$s</string>
+    <string name="mod_show_accuracy">// eşitleme ±%1$d ms</string>
+    <string name="mod_show_master">// bu cihaz başlattı</string>
+    <string name="mod_show_slave">// karşı cihaz başlattı</string>
+    <string name="mod_carrier_forwarded">// bu oturumda %1$d mesaj ileri taşındı</string>
+    <string name="mod_carrier_hops">[%1$d sıçrama · kalan %2$d]</string>
+    <string name="mod_vault_empty">// kasa boş</string>
     <string name="mod_vault_locked">KİLİTLİ · %1$d dosya · içerik okunamıyor</string>
     <string name="mod_vault_unlocked">AÇIK · anahtar bellekte · 5 dk sonra kilitlenir</string>
     <string name="mod_vault_unlocking">AÇILIYOR · karşı telefondan anahtar isteniyor…</string>
