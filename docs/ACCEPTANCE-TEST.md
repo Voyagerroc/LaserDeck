@@ -24,14 +24,30 @@ Mark each line **PASS / FAIL / N/A** and add a note for every FAIL.
 ## 1. Install and permissions
 
 - [ ] Both phones paired once in Android Settings → Bluetooth.
-- [ ] First launch asks microphone, Bluetooth (nearby devices) and, on 13+,
-      notification permission. Denying shows the "cannot work without…" toast.
+- [ ] First launch: after the boot screen a **Permissions** dialog explains
+      microphone / Nearby devices / notifications, then **CONTINUE** shows the
+      system prompts. **NOT NOW** leaves a red strip "…need the microphone and
+      Nearby devices…" with **[ GRANT ]**; status reads PERMISSION NEEDED.
+- [ ] Deny twice → strip button becomes **[ SETTINGS ]** and opens the app's
+      settings page; granting there and coming back hides the strip at once.
 - [ ] Android 14+: if "Full screen notifications" is off for the app, a one-time
       "Incoming call screen" dialog offers **OPEN SETTINGS**; "NOT NOW" is not
       shown again.
 - [ ] Play install only: Settings → Apps → LaserDeck → Permissions shows **no
       internet / network access** and no update banner ever appears.
 - [ ] Phone language English → UI in English; Turkish → UI in Turkish.
+      Also: languages "Türkçe, English" (Turkish first) → UI must be Turkish.
+- [ ] Tap **v2.1.1 [i]** (top right) → About: version, contact, **PRIVACY
+      POLICY** opens the browser, **PERMISSIONS** opens app settings.
+- [ ] No paired device → **CONNECT** shows "No paired device" with
+      **BLUETOOTH SETTINGS**; after pairing and returning, the device is listed
+      and the selection survives leaving and returning to the app.
+- [ ] Radar tap → measure panel; system **Back** closes the panel (does not
+      leave the app). Back on the boot screen skips it.
+- [ ] Accessibility: Settings → Display size and text → font size max: no
+      button label is cut or wrapped onto a second line; TalkBack reads the
+      selected tab as "selected", the radar as "Radar: open distance
+      measurement", the photo/send/cancel icons by name.
 
 ## 2. Link (connectedDevice FGS)
 
