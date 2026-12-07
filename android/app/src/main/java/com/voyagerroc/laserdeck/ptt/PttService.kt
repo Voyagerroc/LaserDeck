@@ -543,7 +543,8 @@ class PttService : Service() {
         }
     }
 
-    private var micType = false
+    // Cagri durumu IO is parcaciginda, gorunurluk ana is parcaciginda degisiyor.
+    @Volatile private var micType = false
 
     /**
      * Ön plana geçer ya da tipini değiştirir. Başarılıysa true.
