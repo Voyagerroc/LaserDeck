@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.modules
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.os.SystemClock
 import com.voyagerroc.laserdeck.ptt.ble.BleRadio
 import kotlinx.coroutines.CoroutineScope
@@ -88,7 +90,7 @@ class BroadcastBoard(
         radio.setAnnouncement(clean)
         radio.setScanning(BleRadio.Owner.BOARD, true)
         _publishing.value = clean
-        log("Duyuru yayında: $clean")
+        log(Txt.of(R.string.log_board_on_air, clean))
     }
 
     fun stop() {
@@ -97,7 +99,7 @@ class BroadcastBoard(
         // kipi servisin omru boyunca acik kaliyordu.
         radio.setScanning(BleRadio.Owner.BOARD, false)
         _publishing.value = null
-        log("Duyuru yayını durdu")
+        log(Txt.of(R.string.log_board_stopped))
     }
 
     /** Yalnızca dinle — yayın yapmadan etrafı duy. */

@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Turkce arayuz. Varsayilan (yedek) dil Ingilizcedir: values/strings.xml.
+      Cihaz dil listesinde Turkce olan kullanici bu dosyayi gorur. Anahtar
+      kumesi ve bicim yer tutuculari values/ ile ayni olmali
+      (StringResourcesTest denetler).
+    -->
+    <string name="app_name">LaserDeck PTT</string>
+
+    <!-- durum -->
+    <string name="label_link">HAT</string>
+    <string name="status_idle">BOŞTA</string>
+    <string name="status_listening">BEKLENİYOR</string>
+    <string name="status_connecting">BAĞLANIYOR · %1$s</string>
+    <string name="status_connected">BAĞLI · %1$s</string>
+    <string name="status_no_bluetooth">BU CİHAZDA BLUETOOTH YOK</string>
+    <string name="status_bt_off">BLUETOOTH KAPALI</string>
+    <string name="status_no_adapter">BLUETOOTH ADAPTÖRÜ YOK</string>
+    <string name="spinner_bt_off">Bluetooth kapalı — Ayarlar\'dan açın</string>
+    <string name="spinner_no_paired">Eşleşmiş cihaz yok — önce Ayarlar\'dan eşleştirin</string>
+    <string name="toast_need_permissions">Mikrofon ve Bluetooth izinleri olmadan çalışamaz.</string>
+    <string name="toast_pair_first">Önce Ayarlar\'dan cihaz eşleştirin.</string>
+
+    <!-- sekmeler -->
+    <string name="tab_radio">TELSİZ</string>
+    <string name="tab_chat">MESAJ</string>
+
+    <!-- bağlantı -->
+    <string name="label_device">EŞLEŞMİŞ CİHAZ</string>
+    <string name="btn_listen">[ BEKLE ]</string>
+    <string name="btn_connect">[ BAĞLAN ]</string>
+    <string name="btn_disconnect">[ KES ]</string>
+    <string name="hint_roles">// bir telefonda BEKLE, diğerinde BAĞLAN</string>
+    <string name="label_log">SİSTEM GÜNLÜĞÜ</string>
+
+    <!-- bas-konuş -->
+    <string name="ptt_hint">BAS-KONUŞ</string>
+    <string name="ptt_live">YAYINDASIN</string>
+    <string name="ptt_receiving">GELEN YAYIN</string>
+
+    <!-- çağrı -->
+    <string name="call_place">[ ARA ]</string>
+    <string name="call_incoming">GELEN ÇAĞRI</string>
+    <string name="call_dialing">ARANIYOR</string>
+    <string name="call_ringing">ÇALIYOR</string>
+    <string name="call_active">GÖRÜŞME</string>
+    <string name="call_answer">YANITLA</string>
+    <string name="call_end">KAPAT</string>
+    <string name="call_decline">REDDET</string>
+    <string name="call_mute">SESSİZ</string>
+    <string name="call_speaker">HOPARLÖR</string>
+    <string name="call_you">SEN</string>
+    <string name="call_band_wide">GENİŞ BANT 16 kHz</string>
+    <string name="call_band_narrow">DAR BANT 8 kHz</string>
+    <string name="call_dsp_on">YANKI + GÜRÜLTÜ BASTIRMA AÇIK</string>
+    <string name="call_dsp_noise_only">GÜRÜLTÜ BASTIRMA AÇIK · YANKI GİDERİCİ YOK</string>
+    <string name="call_dsp_off">SES İŞLEME YOK — HOPARLÖR UĞULTU YAPABİLİR</string>
+    <string name="call_ended_hung_up">Çağrı sonlandı</string>
+    <string name="call_ended_declined">Çağrı reddedildi</string>
+    <string name="call_ended_busy">Karşı taraf meşgul</string>
+    <string name="call_ended_no_answer">Cevap yok</string>
+    <string name="call_ended_missed">Cevapsız çağrı</string>
+    <string name="call_ended_link">Bağlantı koptu</string>
+    <string name="call_ended_failed">Çağrı kurulamadı</string>
+
+    <!-- mesajlaşma -->
+    <string name="chat_hint">mesaj yaz…</string>
+    <string name="chat_send">Gönder</string>
+    <string name="chat_empty">Henüz mesaj yok.\nBağlantı kurulduğunda buradan yazışabilirsiniz.</string>
+    <string name="chat_no_peer">Mesaj göndermek için önce bağlantı kurun.</string>
+    <string name="chat_too_long">Mesaj çok uzun (en fazla %1$d karakter).</string>
+    <string name="msg_queued">KUYRUKTA</string>
+    <string name="msg_sent">GÖNDERİLDİ</string>
+    <string name="msg_delivered">TESLİM</string>
+    <string name="notif_new_message">Yeni mesaj</string>
+
+    <!-- bildirim kanalları -->
+    <string name="notif_channel_link">PTT bağlantısı</string>
+    <string name="notif_channel_message">Gelen mesaj</string>
+    <string name="notif_channel_call">Çağrı</string>
+    <string name="notif_close">Kapat</string>
+
+    <!-- çağrı mikrofonu / tam ekran izni -->
+    <string name="fgs_mic_failed_title">Çağrı mikrofonu kısıtlı</string>
+    <string name="fgs_mic_failed">Android, çağrı mikrofonunu arka planda açık tutmaya izin vermedi. Ekran kapanınca sesiniz kesilebilir: LaserDeck\'i açık tutun.</string>
+    <string name="fsi_prompt_title">Gelen çağrı ekranı</string>
+    <string name="fsi_prompt_body">Gelen çağrının kilit ekranında tam ekran açılması için \"Tam ekran bildirimler\" izni kapalı. Kapalı kalırsa çağrı yalnızca üst bildirim olarak görünür.</string>
+    <string name="fsi_prompt_open">AYARLARI AÇ</string>
+    <string name="fsi_prompt_later">ŞİMDİ DEĞİL</string>
+    <string name="fsi_settings_failed">Ayar sayfası açılamadı.</string>
+
+    <!-- açılış dizisi -->
+    <string name="boot_kernel">çekirdek</string>
+    <string name="boot_frame">çerçeve katmanı</string>
+    <string name="boot_radio">bluetooth radyosu</string>
+    <string name="boot_paired">eşleşmiş cihaz</string>
+    <string name="boot_codec">ses codec</string>
+    <string name="boot_store">mesaj deposu</string>
+    <string name="boot_carrier">taşıyıcı</string>
+    <string name="boot_on">AÇIK</string>
+    <string name="boot_off">KAPALI</string>
+    <string name="boot_waiting">BEKLEMEDE</string>
+    <string name="boot_ready">hazır</string>
+    <string name="boot_records">%1$d kayıt</string>
+    <string name="boot_devices">%1$d cihaz</string>
+    <string name="boot_banner">VOYAGERROC · RF/OPTİK HAT YIĞINI</string>
+
+    <!-- güncelleme -->
+    <string name="update_available">[!] YENİ SÜRÜM %1$s HAZIR</string>
+    <string name="update_button">[ GÜNCELLE ]</string>
+    <string name="update_dismiss">×</string>
+    <string name="update_dismiss_desc">Bu sürümü atla</string>
+    <string name="update_failed">Tarayıcı açılamadı.</string>
+    <string name="update_none">Zaten en güncel sürümdesiniz.</string>
+
+    <!-- radar -->
+    <string name="radar_closing">▼ YAKLAŞIYOR</string>
+    <string name="radar_holding">═ SABİT</string>
+    <string name="radar_opening">▲ UZAKLAŞIYOR</string>
+    <string name="radar_no_signal">SİNYAL YOK</string>
+    <string name="radar_paused">SES AKTİF</string>
+    <string name="radar_off">HAT YOK</string>
+    <string name="radar_unsupported">ANDROID 12+</string>
+    <string name="radar_no_permission">İZİN YOK</string>
+    <string name="radar_range">%1$s-%2$s m</string>
+
+    <!-- fotograf aktarimi -->
+    <string name="photo_send">Fotoğraf gönder</string>
+    <string name="photo_cancel">Aktarımı iptal et</string>
+    <string name="photo_received">Gelen fotoğraf</string>
+    <string name="photo_pick">Fotoğraf seç</string>
+    <string name="photo_busy">Zaten bir aktarım sürüyor.</string>
+    <string name="photo_no_link">Fotoğraf göndermek için önce bağlantı kurun.</string>
+    <string name="photo_sending">↑ %1$s · %%%2$d</string>
+    <string name="photo_receiving">↓ %1$s · %%%2$d</string>
+    <string name="photo_failed">Aktarım başarısız: %1$s</string>
+
+    <!-- olcum -->
+    <string name="measure_title">ÖLÇÜM</string>
+    <string name="measure_start">[ ÖLÇ · 10 sn ]</string>
+    <string name="measure_calibrate">[ KALİBRE ET · 1 m ]</string>
+    <string name="measure_close">[ KAPAT ]</string>
+    <string name="measure_hold">HAREKETSİZ DUR · %%%1$d</string>
+    <string name="measure_calibrating">1 METREDE TUT · %%%1$d</string>
+    <string name="measure_calibrated">BU CİHAZ ÇİFTİ İÇİN KALİBRE EDİLDİ</string>
+    <string name="measure_uncalibrated">KALİBRE EDİLMEDİ — ÖNCE KALİBRE ET</string>
+    <string name="measure_cal_done">KALİBRASYON KAYDEDİLDİ</string>
+    <string name="measure_band">%1$s – %2$s m</string>
+    <string name="measure_fail_signal">SİNYAL YOK</string>
+    <string name="measure_fail_few">YETERSİZ ÖRNEK</string>
+    <string name="measure_fail_unstable">KARARSIZ — HAREKETSİZ DURUP TEKRAR DENE</string>
+    <string name="measure_hw_yes">// donanım mesafe ölçümü destekleniyor</string>
+    <string name="measure_hint">// sinyal gücünden mesafe kestirimi.
+// hata çarpansaldır: alan hesabında karelenir,
+// bu yüzden m² ve m³ BİLEREK gösterilmiyor.
+// duvar arkası ölçülemez — engel mesafeyi büyük gösterir.</string>
+
+    <!-- moduller -->
+    <string name="tab_modules">MODÜL</string>
+    <string name="mod_board">DUYURU PANOSU</string>
+    <string name="mod_board_hint">herkese duyur…</string>
+    <string name="mod_publish">[ YAYINLA ]</string>
+    <string name="mod_stop_publish">[ DURDUR ]</string>
+    <string name="mod_carrier">TAŞIYICI AĞ</string>
+    <string name="mod_carrier_hint">elden ele taşınacak mesaj…</string>
+    <string name="mod_post">[ BIRAK ]</string>
+    <string name="mod_show">SENKRON GÖSTERİ</string>
+    <string name="mod_beacon">FENER</string>
+    <string name="mod_strobe">ÇAKAR</string>
+    <string name="mod_pulse">RİTİM</string>
+    <string name="mod_audio">SES</string>
+    <string name="mod_stop">DURDUR</string>
+    <string name="mod_vault">YAKINLIK KASASI</string>
+    <string name="mod_unlock">AÇ</string>
+    <string name="mod_lock">KİLİTLE</string>
+    <string name="mod_add">EKLE</string>
+    <string name="mod_no_link">Bu modül için bağlantı gerekiyor.</string>
+    <string name="mod_board_empty">// menzilde duyuru yok</string>
+    <string name="mod_carrier_empty">// çantada mesaj yok</string>
+    <string name="mod_show_idle">// saat eşitlemesi bekleniyor</string>
+    <string name="mod_show_ready">// eşitleme hazır · ±%1$d ms</string>
+    <string name="mod_show_running">// gösteri sürüyor: %1$s</string>
+    <string name="mod_show_accuracy">// eşitleme ±%1$d ms</string>
+    <string name="mod_show_master">// bu cihaz başlattı</string>
+    <string name="mod_show_slave">// karşı cihaz başlattı</string>
+    <string name="mod_carrier_forwarded">// bu oturumda %1$d mesaj ileri taşındı</string>
+    <string name="mod_carrier_hops">[%1$d sıçrama · kalan %2$d]</string>
+    <string name="mod_vault_empty">// kasa boş</string>
+    <string name="mod_vault_locked">KİLİTLİ · %1$d dosya · içerik okunamıyor</string>
+    <string name="mod_vault_unlocked">AÇIK · anahtar bellekte · 5 dk sonra kilitlenir</string>
+    <string name="mod_vault_unlocking">AÇILIYOR · karşı telefondan anahtar isteniyor…</string>
+    <string name="mod_vault_denied">REDDEDİLDİ · karşı telefon menzil dışında olabilir</string>
+    <string name="mod_vault_nopeer">HAT YOK · kasa yalnızca iki telefon birlikteyken açılır</string>
+
+    <!-- gps şerit metre -->
+    <string name="mod_tape">GPS ŞERİT METRE</string>
+    <string name="mod_tape_on">[ GPS AÇ ]</string>
+    <string name="mod_tape_off">[ KAPAT ]</string>
+    <string name="mod_tape_mark_a">[ A NOKTASI ]</string>
+    <string name="mod_tape_mark_b">[ B NOKTASI ]</string>
+    <string name="mod_tape_again">[ YENİ ÖLÇÜM ]</string>
+    <string name="mod_tape_rule">A ├──────────────────┤ B</string>
+    <string name="mod_tape_idle">// alıcı kapalı. açık gökyüzü altında GPS AÇ;\n// A noktasında dur ve işaretle, yürü, B\'de işaretle.</string>
+    <string name="mod_tape_no_permission">KONUM İZNİ YOK · dokunup izin ver\n// konum yalnızca bu modülde, yalnızca açıkken okunur</string>
+    <string name="mod_tape_gps_off">KONUM SERVİSİ KAPALI · dokunup Ayarlar\'dan aç</string>
+    <string name="mod_tape_searching">UYDU ARANIYOR · %1$d uydu görünür</string>
+    <string name="mod_tape_fix">FIX ±%1$s m · %2$d/%3$d uydu</string>
+    <string name="mod_tape_marking">HAREKETSİZ DUR · %%%1$d</string>
+    <string name="mod_tape_point">%1$s  ±%2$s m · %3$d fix</string>
+    <string name="mod_tape_live">A\'dan uzaklık  %1$s m  ±%2$s</string>
+    <string name="mod_tape_result_band">± %1$s m · A→B yön %2$d°</string>
+    <string name="mod_tape_same">AYNI NOKTA · fark gürültünün altında</string>
+    <string name="mod_tape_stale">// iki nokta arası %1$d dk geçti: ortak sapma artık sadeleşmiyor</string>
+    <string name="mod_tape_fail_fix">FIX YOK · gökyüzünü gör, uydu bekle</string>
+    <string name="mod_tape_fail_few">YETERSİZ FIX · hareketsiz dur, açık alanda tekrar dene</string>
+    <string name="mod_tape_need_fine">Kesin konum izni gerekiyor: yaklaşık konumla GPS çalışmaz.</string>
+    <string name="mod_tape_hint">// tek fix ±3–5 m; iki noktanın FARKI daha iyi:\n// uydu, yörünge ve iyonosfer hatası ikisinde de aynı,\n// farkta sadeleşir. kalan hata ± olarak yazılır.\n// yükseklik hesaba katılmaz. hatasız ölçüm yok, dürüst ölçüm var.</string>
+    <!-- UX gecisi (kapali test hazirligi): izinler, hakkinda, bos durumlar -->
+    <string name="radar_desc">Radar: mesafe ölçümünü aç</string>
+    <string name="about_desc">Hakkında, gizlilik ve izinler</string>
+    <string name="version_label">v%1$s [i]</string>
+    <string name="log_empty">// günlük boş · BEKLE ya da BAĞLAN ile başlayın</string>
+    <string name="status_need_perm">İZİN GEREKLİ</string>
+    <string name="spinner_need_perm">İzin verilmeden eşleşmiş cihazlar listelenemez</string>
+    <string name="perm_banner">Telsiz ve çağrı için mikrofon ile Yakındaki cihazlar (Bluetooth) izni gerekli.</string>
+    <string name="perm_grant">[ İZİN VER ]</string>
+    <string name="perm_settings">[ AYARLAR ]</string>
+    <string name="perm_title">İzinler</string>
+    <string name="perm_body">LaserDeck iki telefonu doğrudan Bluetooth ile bağlar. Şunları isteyeceğiz:\n\n• Mikrofon: bas-konuş ve sesli çağrı.\n• Yakındaki cihazlar (Bluetooth): eşleşmiş telefona bağlanmak ve radar.\n• Bildirimler: hat açıkken kalıcı bildirim ve gelen çağrı.\n\nKonum burada istenmez; yalnızca GPS şerit metre modülünü açarsanız sorulur. Ses ve mesajlar yalnızca iki telefon arasında gider.</string>
+    <string name="perm_continue">Devam</string>
+    <string name="perm_later">Şimdi değil</string>
+    <string name="perm_blocked_body">Mikrofon ya da Yakındaki cihazlar izni kalıcı olarak reddedildi. Uygulama ayarlarında İzinler bölümünden açın.</string>
+    <string name="perm_open_settings">Ayarları aç</string>
+    <string name="about_title">LaserDeck PTT</string>
+    <string name="about_body">Sürüm %1$s\n\nİki Android telefonu Bluetooth ile doğrudan bağlayan bas-konuş telsizi. Hesap, sunucu ya da reklam yok; ses, mesaj ve dosyalar yalnızca iki telefon arasında gider. Sohbet geçmişi yalnızca bu cihazda saklanır ve uygulama kaldırılınca silinir.\n\nİletişim: erol@voyagerroctechnologies.com</string>
+    <string name="about_privacy">Gizlilik politikası</string>
+    <string name="about_permissions">İzinler</string>
+    <string name="about_close">Kapat</string>
+    <string name="link_open_failed">Bağlantı açılamadı: %1$s</string>
+    <string name="nopeer_title">Eşleşmiş cihaz yok</string>
+    <string name="nopeer_body">Önce iki telefonu Android Ayarlar &gt; Bluetooth bölümünden eşleştirin, sonra buraya dönün. Liste kendiliğinden yenilenir.</string>
+    <string name="bt_off_title">Bluetooth kapalı</string>
+    <string name="bt_off_body">Bağlanmak için Bluetooth\'u açın. Ayarlardan döndüğünüzde liste yenilenir.</string>
+    <string name="open_bt_settings">Bluetooth ayarları</string>
+    <string name="mod_board_live">&gt; YAYINDA: %1$s</string>
+    <string name="mod_board_limit">// sınır %1$d bayt</string>
+    <string name="file_fallback">dosya</string>
+    <string name="photo_fallback">foto</string>
+    <string name="boot_prompt">&gt; HAZIR_</string>
+    <!-- sistem günlüğü ve çalışma zamanı metinleri (Txt.of) -->
+    <string name="log_radio_no_adv">Radyo: bu cihaz BLE ilanı yapamıyor</string>
+    <string name="log_radio_adv_error">Radyo: ilan hatası: %1$s</string>
+    <string name="log_radio_ext_adv_error">Radyo: genişletilmiş ilan hatası: %1$s</string>
+    <string name="log_radio_notice_no_fit">Radyo: duyuru bu cihazda sığmıyor</string>
+    <string name="log_radio_notice_shrunk">Radyo: duyuru sığmadı, sınır %1$s bayta indirildi</string>
+    <string name="log_radio_adv_start_failed">Radyo: ilan başlatılamadı (%1$s)</string>
+    <string name="log_radio_scan_error">Radyo: tarama hatası: %1$s</string>
+    <string name="log_radio_scan_start_failed">Radyo: tarama başlatılamadı (%1$s)</string>
+    <string name="log_call_frame_skipped">Çağrı çerçevesi atlandı: %1$s</string>
+    <string name="log_call_dialing">Çağrı: %1$s aranıyor</string>
+    <string name="log_call_incoming">Çağrı: %1$s arıyor</string>
+    <string name="log_call_glare">Çağrı: aynı anda arama — gelen çağrıya geçildi</string>
+    <string name="log_call_codec_failed">Çağrı codec\'i kurulamadı: %1$s</string>
+    <string name="log_call_audio_stopped">Cagri sesi durdu: %1$s</string>
+    <string name="log_call_audio_open_failed">Çağrı sesi açılamadı: %1$s</string>
+    <string name="log_call_ended_during_setup">Çağrı kurulurken sonlandı</string>
+    <string name="log_call_band_wide">geniş bant 16 kHz</string>
+    <string name="log_call_band_narrow">dar bant 8 kHz</string>
+    <string name="log_call_open">Çağrı açık (%1$s, kaynak=%2$s) — yankı:%3$s gürültü:%4$s kazanç:%5$s</string>
+    <string name="log_call_no_aec">UYARI: yankı gidericisi devrede değil, hoparlör uğultu yapabilir</string>
+    <string name="log_fx_on">var</string>
+    <string name="log_fx_off">yok</string>
+    <string name="err_audio_focus_lost">ses odagi kaybedildi (telefon gorusmesi olabilir)</string>
+    <string name="err_mic_open">mikrofon açılamadı (başka uygulama kullanıyor olabilir)</string>
+    <string name="err_mic_path_stopped">mikrofon yolu durdu</string>
+    <string name="err_playback_path_stopped">ses calma yolu durdu</string>
+    <string name="err_codec_unsupported">Desteklenmeyen codec id: %1$s</string>
+    <string name="log_msg_frame_skipped">Mesaj çerçevesi atlandı: %1$s</string>
+    <string name="log_msg_encode_failed">Mesaj kodlanamadı: %1$s</string>
+    <string name="log_chat_save_failed">Sohbet kaydedilemedi: %1$s</string>
+    <string name="log_file_frame_skipped">Dosya çerçevesi atlandı: %1$s</string>
+    <string name="log_file_unreadable">Dosya okunamadı: %1$s</string>
+    <string name="log_transfer_rejected">Aktarım kabul edilmedi: %1$s</string>
+    <string name="log_transfer_error">Aktarım hatası: %1$s</string>
+    <string name="log_photo_sent">Fotoğraf gönderildi: %1$s</string>
+    <string name="log_photo_receiving">Fotoğraf alınıyor: %1$s</string>
+    <string name="log_transfer_out_of_order">Aktarım sırası bozuldu (%1$s beklenirken %2$s)</string>
+    <string name="log_transfer_unverified">Aktarım doğrulanamadı — dosya atıldı</string>
+    <string name="log_photo_received">Fotoğraf alındı: %1$s</string>
+    <string name="log_transfer_link_lost">Hat koptu, aktarım durdu</string>
+    <string name="err_stream_open">akış açılamadı</string>
+    <string name="log_board_on_air">Duyuru yayında: %1$s</string>
+    <string name="log_board_stopped">Duyuru yayını durdu</string>
+    <string name="log_carrier_frame_skipped">Taşıyıcı çerçevesi atlandı: %1$s</string>
+    <string name="log_carrier_forwarded">Taşıyıcı: %1$s mesaj aktarıldı</string>
+    <string name="log_carrier_received">Taşıyıcı: yeni mesaj alındı (%1$s. sıçrama)</string>
+    <string name="log_tape_no_service">Şerit metre: bu cihazda konum servisi yok</string>
+    <string name="log_tape_open_failed">Şerit metre: alıcı açılamadı: %1$s</string>
+    <string name="log_tape_on">Şerit metre: uydu alıcısı açık</string>
+    <string name="log_tape_off">Şerit metre: uydu alıcısı kapalı</string>
+    <string name="log_tape_mark_a">Şerit metre A: ±%1$s m, %2$s fix, saçılım %3$s m</string>
+    <string name="log_tape_result">Şerit metre A→B: %1$s m ±%2$s m, yön %3$s°</string>
+    <string name="log_vault_frame_skipped">Kasa çerçevesi atlandı: %1$s</string>
+    <string name="log_vault_no_reply">Kasa: karşı taraf yanıt vermedi</string>
+    <string name="log_vault_proximity_failed">Kasa: yakınlık koşulu sağlanmadı, anahtar verilmedi</string>
+    <string name="log_vault_opened">Kasa açıldı</string>
+    <string name="log_vault_autolocked">Kasa kendiliğinden kilitlendi</string>
+    <string name="log_show_frame_skipped">Gösteri çerçevesi atlandı: %1$s</string>
+    <string name="log_show_clock_not_ready">Gösteri: saat eşitlemesi henüz hazır değil</string>
+    <string name="log_show_no_audio">Gösteri: bu cihazda ses dosyası seçilmedi</string>
+    <string name="log_show_audio_open_failed">Gösteri: ses dosyası açılamadı</string>
+    <string name="log_rx_frame_skipped">RX çerçeve atlandı: %1$s</string>
+    <string name="log_tx_open_failed">TX açılamadı (mikrofon meşgul olabilir): %1$s</string>
+    <string name="log_tx_started">TX: konuşma başladı (codec=%1$s)</string>
+    <string name="log_tx_mic_failed">TX: mikrofon açılamadı: %1$s</string>
+    <string name="log_tx_ended">TX: konuşma bitti</string>
+    <string name="log_rx_codec_failed">RX: codec kurulamadı: %1$s</string>
+    <string name="log_rx_started">RX: karşı taraf konuşuyor (codec=%1$s)</string>
+    <string name="log_rx_ended">RX: karşı taraf sustu</string>
+    <string name="log_pong">PONG alındı (seq=%1$s)</string>
+    <string name="log_rx_reset">RX: bağlantı koptu, alım sıfırlandı</string>
+    <string name="log_no_adapter">HATA: Bluetooth adaptörü bulunamadı</string>
+    <string name="log_listening">Dinleniyor... Diğer telefonda \'Bağlan\'a bas.</string>
+    <string name="log_link_closed">Hat kapatıldı.</string>
+    <string name="log_fgs_mic_warn">Uyari: cagri mikrofonu yalnizca uygulama acikken garanti</string>
+    <string name="log_fgs_start_failed">On plan servisi baslatilamadi: %1$s</string>
+    <string name="log_fsi_missing">Tam ekran cagri izni yok: cagri ust bildirim olarak gosterildi</string>
+    <string name="log_radar_frame_skipped">Radar çerçevesi atlandı: %1$s</string>
+    <string name="log_radar_no_handshake">Radar: el sıkışma yanıtı yok — karşı sürüm eski olabilir</string>
+    <string name="log_radar_handshake_ok">Radar: el sıkışma tamam</string>
+    <string name="log_radar_calibrated">Radar kalibre edildi: 1 m = %1$s dBm (%2$s)</string>
+    <string name="log_radar_two_way">iki yönlü</string>
+    <string name="log_radar_one_way">tek yönlü</string>
+    <string name="log_radar_diag">Radar teşhis: el-sıkışma=%1$s ilan=%2$s tarama=%3$s karşı-rapor=%4$s</string>
+    <string name="log_diag_ok">tamam</string>
+    <string name="log_diag_pending">BEKLİYOR</string>
+    <string name="log_diag_on">açık</string>
+    <string name="log_diag_off">KAPALI</string>
+    <string name="log_diag_arriving">geliyor</string>
+    <string name="log_diag_none">yok</string>
+    <string name="log_clock_frame_skipped">Saat çerçevesi atlandı: %1$s</string>
+    <string name="status_retry">Bağlantı yok — %1$ss sonra yeniden denenecek</string>
+</resources>

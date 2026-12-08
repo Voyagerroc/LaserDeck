@@ -47,7 +47,7 @@ import com.voyagerroc.laserdeck.ptt.ui.BootSequence
 import com.voyagerroc.laserdeck.ptt.ui.RadarScope
 import com.voyagerroc.laserdeck.ptt.ui.LevelMeter
 import com.voyagerroc.laserdeck.ptt.ui.MessageAdapter
-import com.voyagerroc.laserdeck.ptt.update.UpdateChecker
+import com.voyagerroc.laserdeck.ptt.update.UpdatePrompt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -81,6 +81,8 @@ class MainActivity : Activity() {
         private const val REQ_PICK_AUDIO = 4
         private const val REQ_LOCATION = 5
         private const val LOG_MAX_CHARS = 8000
+        private const val PREF_RATIONALE_SHOWN = "izin_aciklama_gosterildi"
+        private const val PREF_ASKED = "izin_istendi"
     }
 
     private enum class Tab { RADIO, CHAT, MODULES }
@@ -176,6 +178,15 @@ class MainActivity : Activity() {
     private lateinit var txtBoot: TextView
     private var boot: BootSequence? = null
 
+    private lateinit var bannerPerm: View
+    private lateinit var btnPerm: Button
+
+    /** Acilis dizisi bitince izin aciklamasi gosterilecek mi (ilk calistirma). */
+    private var askPermissionsAfterBoot = false
+
+    /** API 33+ geri hareketi: yalnizca bir kaplama (olcum/acilis) acikken kayitli. */
+    private var backCallback: Any? = null
+
     private lateinit var listMessages: ListView
     private lateinit var editMessage: EditText
     private lateinit var btnSend: ImageButton
@@ -201,6 +212,7 @@ class MainActivity : Activity() {
             val svc = (binder as PttService.LocalBinder).service
             service = svc
             svc.chatVisible = resumed && tab == Tab.CHAT
+            svc.setUiVisible(resumed)
             if (svc.chatVisible) svc.clearMessageNotification()
             wireService(svc)
         }
@@ -213,12 +225,13 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Txt.init(this)
         setContentView(R.layout.activity_main)
         bindViews()
 
         btnListen.setOnClickListener {
             if (!hasRequiredPermissions()) {
-                requestPermissions(allRequestedPermissions(), REQ_PERMISSIONS)
+                askPermissions()
                 return@setOnClickListener
             }
             startPttService()
@@ -237,13 +250,24 @@ class MainActivity : Activity() {
         setupMeasure()
         setupModules()
 
+        btnPerm.setOnClickListener { askPermissions() }
+
+        // Izin istegi acilis dizisinin ARKASINDA cikiyordu ve neden istendigi
+        // hic soylenmiyordu. Ilk calistirmada once kisa bir aciklama gosterilir
+        // (acilis dizisi bitince); sonraki acilislarda izin eksikse yalnizca
+        // serit gorunur, kullanici istediginde verir.
         if (hasRequiredPermissions()) onPermissionsReady()
-        else requestPermissions(allRequestedPermissions(), REQ_PERMISSIONS)
+        else if (!permissionPrefs().getBoolean(PREF_RATIONALE_SHOWN, false)) askPermissionsAfterBoot = true
 
         updateControlsEnabled()
         checkForUpdate()
         startBoot(savedInstanceState == null &&
                 intent?.getBooleanExtra(PttService.EXTRA_OPEN_CALL, false) != true)
+        if (askPermissionsAfterBoot && paneBoot.visibility != View.VISIBLE) {
+            askPermissionsAfterBoot = false
+            showPermissionRationale()
+        }
+        setupBackHandling()
         showTab(if (intent?.getBooleanExtra(PttService.EXTRA_OPEN_CHAT, false) == true) Tab.CHAT else Tab.RADIO)
     }
 
@@ -267,10 +291,25 @@ class MainActivity : Activity() {
         btnDisconnect = findViewById(R.id.btnDisconnect)
         btnPtt = findViewById(R.id.btnPtt)
 
-        // Sürüm manifestten okunur (BuildConfig üretimi kapalı).
-        findViewById<TextView>(R.id.txtVersion).text = runCatching {
-            "v" + packageManager.getPackageInfo(packageName, 0).versionName
-        }.getOrDefault("")
+        // Sürüm manifestten okunur (BuildConfig üretimi kapalı). Dokununca
+        // Hakkında: gizlilik politikası, izinler, iletişim.
+        val txtVersion = findViewById<TextView>(R.id.txtVersion).apply {
+            text = getString(R.string.version_label, versionName())
+            setOnClickListener { showAbout() }
+        }
+        // Etiket kucuk kalsin ama dokunma alani en az 48dp olsun: ust bilgi
+        // satirinin yerlesimini itmeden TouchDelegate ile genisletiyoruz.
+        val header = findViewById<android.view.ViewGroup>(R.id.header)
+        header.post {
+            val r = android.graphics.Rect(0, 0, txtVersion.width, txtVersion.height)
+            header.offsetDescendantRectToMyCoords(txtVersion, r)
+            val min = (48 * resources.displayMetrics.density).toInt()
+            if (r.height() < min) { val d = (min - r.height()) / 2; r.top -= d; r.bottom += d }
+            if (r.width() < min) r.left -= (min - r.width())
+            header.touchDelegate = android.view.TouchDelegate(r, txtVersion)
+        }
+        bannerPerm = findViewById(R.id.bannerPerm)
+        btnPerm = findViewById(R.id.btnPerm)
 
         tabModules = findViewById(R.id.tabModules)
         txtTabModules = findViewById(R.id.txtTabModules)
@@ -394,6 +433,10 @@ class MainActivity : Activity() {
         undRadio.setBackgroundColor(renk(!chat && !mods))
         undChat.setBackgroundColor(renk(chat))
         undModules.setBackgroundColor(renk(mods))
+        // Ekran okuyucu hangi sekmenin acik oldugunu "secili" olarak duyurur.
+        tabRadio.isSelected = !chat && !mods
+        tabChat.isSelected = chat
+        tabModules.isSelected = mods
         txtTabRadio.setTextColor(yazi(!chat && !mods))
         txtTabChat.setTextColor(yazi(chat))
         txtTabModules.setTextColor(yazi(mods))
@@ -522,8 +565,8 @@ class MainActivity : Activity() {
         val items = board.items.value
         txtBoardOut.text = buildString {
             if (yayinda != null) {
-                append("> YAYINDA: ").append(yayinda).append('\n')
-                append("// sinir ").append(board.maxBytes).append(" bayt\n\n")
+                append(getString(R.string.mod_board_live, yayinda)).append('\n')
+                append(getString(R.string.mod_board_limit, board.maxBytes)).append("\n\n")
             }
             if (items.isEmpty()) {
                 append(getString(R.string.mod_board_empty))
@@ -541,16 +584,16 @@ class MainActivity : Activity() {
         val carrier = service?.carrier ?: return
         val items = carrier.items.value
         txtCarrierOut.text = buildString {
-            append("// bu oturumda ").append(carrier.forwarded.value)
-            append(" mesaj ileri tasindi\n\n")
+            append(getString(R.string.mod_carrier_forwarded, carrier.forwarded.value))
+            append("\n\n")
             if (items.isEmpty()) {
                 append(getString(R.string.mod_carrier_empty))
             } else {
                 items.forEach { p ->
                     append(if (p.mine) "◆ " else "◇ ")
                     append(p.text)
-                    append("  [").append(p.hops).append(" sıçrama · kalan ")
-                    append(p.ttl).append("]\n")
+                    append("  ").append(getString(R.string.mod_carrier_hops, p.hops, p.ttl))
+                    append("\n")
                 }
             }
         }
@@ -563,9 +606,9 @@ class MainActivity : Activity() {
         val st = svc.show?.state?.value
         txtShowOut.text = when {
             st != null && st.running ->
-                getString(R.string.mod_show_running, st.mode.name) +
-                        "\n// eşitleme ±" + st.accuracyMs + " ms" +
-                        (if (st.master) "\n// bu cihaz başlattı" else "\n// karşı cihaz başlattı")
+                getString(R.string.mod_show_running, st.mode.name) + "\n" +
+                        getString(R.string.mod_show_accuracy, st.accuracyMs) + "\n" +
+                        getString(if (st.master) R.string.mod_show_master else R.string.mod_show_slave)
             sync != null && sync.ready ->
                 getString(R.string.mod_show_ready, sync.accuracyMs)
             else -> getString(R.string.mod_show_idle)
@@ -592,7 +635,7 @@ class MainActivity : Activity() {
             )
             if (st == ProximityVault.State.UNLOCKED) {
                 append("\n")
-                if (entries.isEmpty()) append("\n// kasa boş")
+                if (entries.isEmpty()) append("\n").append(getString(R.string.mod_vault_empty))
                 else entries.forEach { e ->
                     append("\n▸ ").append(e.name).append("  ").append(e.bytes / 1024).append(" KB")
                 }
@@ -717,15 +760,25 @@ class MainActivity : Activity() {
         radar.setOnClickListener { openMeasure() }
         btnMeasureRun.setOnClickListener { service?.ranging?.startMeasurement() }
         btnMeasureCalibrate.setOnClickListener { service?.ranging?.startCalibration() }
-        btnMeasureClose.setOnClickListener {
-            service?.ranging?.cancelMeasurement()
-            paneMeasure.visibility = View.GONE
-        }
+        btnMeasureClose.setOnClickListener { closeMeasure() }
+    }
+
+    private fun closeMeasure() {
+        service?.ranging?.cancelMeasurement()
+        paneMeasure.visibility = View.GONE
+        syncBackHandler()
     }
 
     private fun openMeasure() {
-        val r = service?.ranging ?: return
+        val r = service?.ranging
+        if (r == null) {
+            // Servis yalnizca izinler verilince baglanir; sessizce hicbir sey
+            // olmamasi yerine nedenini soyle.
+            toast(getString(if (hasRequiredPermissions()) R.string.radar_unsupported else R.string.toast_need_permissions))
+            return
+        }
         paneMeasure.visibility = View.VISIBLE
+        syncBackHandler()
         txtMeasureValue.text = ""
         txtMeasureBand.text = ""
         txtMeasureState.text = getString(
@@ -851,37 +904,12 @@ class MainActivity : Activity() {
     // ---------- guncelleme ----------
 
     /**
-     * Yeni surum var mi diye sorar ve varsa seridi gosterir.
-     *
-     * Kurulumu uygulama YAPMAZ: APK baglantisi sisteme devredilir, indirmeyi ve
-     * kurmayi Android'in kendi yukleyicisi yapar. Kendi APK'sini kuran bir
-     * uygulama REQUEST_INSTALL_PACKAGES istemek zorunda kalirdi ve Play bu izni
-     * yalnizca magaza uygulamalarina veriyor.
-     *
-     * Ag yoksa ya da istek dusesse hicbir sey olmaz - sessizce vazgecilir.
+     * Uygulama ici surum denetimi YALNIZCA "site" (yan yukleme) dagitiminda
+     * vardir; Play dagitiminda [UpdatePrompt] hicbir sey yapmaz ve INTERNET
+     * izni de yoktur. Play'den kurulan uygulamayi guncellemek Play'in isidir.
      */
     private fun checkForUpdate() {
-        uiScope.launch {
-            val checker = UpdateChecker(this@MainActivity)
-            val update = withContext(Dispatchers.IO) {
-                runCatching { checker.check() }.getOrNull()
-            } ?: return@launch
-
-            txtUpdate.text = getString(R.string.update_available, update.versionName)
-            bannerUpdate.visibility = View.VISIBLE
-            btnUpdate.setOnClickListener {
-                runCatching {
-                    startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse(update.apkUrl))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    )
-                }.onFailure { toast(getString(R.string.update_failed)) }
-            }
-            btnUpdateDismiss.setOnClickListener {
-                checker.dismiss(update.versionCode)
-                bannerUpdate.visibility = View.GONE
-            }
-        }
+        UpdatePrompt.start(this, uiScope, bannerUpdate, txtUpdate, btnUpdate, btnUpdateDismiss)
     }
 
     // ---------- acilis dizisi ----------
@@ -936,7 +964,7 @@ class MainActivity : Activity() {
             seq.run(
                 header = listOf(
                     "LASERDECK OS $surum",
-                    "VOYAGERROC · RF/OPTİK HAT YIĞINI",
+                    getString(R.string.boot_banner),
                     "────────────────────────────────"
                 ),
                 lines = listOf(
@@ -952,6 +980,7 @@ class MainActivity : Activity() {
                     BootSequence.Line(" OK ", getString(R.string.boot_store), getString(R.string.boot_records, kayit)),
                     BootSequence.Line(" .. ", getString(R.string.boot_carrier), getString(R.string.boot_waiting))
                 ),
+                prompt = getString(R.string.boot_prompt),
                 onDone = { finishBoot() }
             )
         }
@@ -961,6 +990,62 @@ class MainActivity : Activity() {
         boot?.skip()
         boot = null
         paneBoot.visibility = View.GONE
+        syncBackHandler()
+        if (askPermissionsAfterBoot) {
+            askPermissionsAfterBoot = false
+            showPermissionRationale()
+        } else if (resumed) {
+            maybePromptFullScreenIntent()
+        }
+    }
+
+    // ---------- geri hareketi ----------
+
+    /**
+     * Olcum paneli ve acilis dizisi tam ekran kaplamalar. Geri hareketi once
+     * onlari kapatmali; yoksa radar olcumunden "geri" demek uygulamayi
+     * arka plana atiyordu. API 33+ OnBackInvokedCallback (targetSdk 36'da
+     * onBackPressed artik cagrilmiyor), altinda onBackPressed.
+     */
+    private fun setupBackHandling() = syncBackHandler()
+
+    private fun overlayOpen(): Boolean =
+        paneMeasure.visibility == View.VISIBLE || paneBoot.visibility == View.VISIBLE
+
+    private fun handleBack(): Boolean = when {
+        paneBoot.visibility == View.VISIBLE -> { finishBoot(); true }
+        paneMeasure.visibility == View.VISIBLE -> { closeMeasure(); true }
+        else -> false
+    }
+
+    private fun syncBackHandler() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val dispatcher = onBackInvokedDispatcher
+        val want = overlayOpen()
+        if (want && backCallback == null) {
+            val cb = android.window.OnBackInvokedCallback { handleBack() }
+            dispatcher.registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb
+            )
+            backCallback = cb
+        } else if (!want && backCallback != null) {
+            dispatcher.unregisterOnBackInvokedCallback(
+                backCallback as android.window.OnBackInvokedCallback
+            )
+            backCallback = null
+        }
+    }
+
+    // Yalnizca API 32 ve alti icin: 33+ cihazlarda enableOnBackInvokedCallback
+    // acik ve geri hareketi yukaridaki OnBackInvokedCallback ile isleniyor.
+    // Proje AndroidX kullanmadigi icin OnBackPressedDispatcher secenek degil.
+    @SuppressLint("GestureBackNavigation")
+    @Deprecated("API 33 alti icin; ustunde OnBackInvokedCallback kullaniliyor")
+    override fun onBackPressed() {
+        if (!handleBack()) {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
     }
 
     // ---------- cagri ----------
@@ -968,12 +1053,14 @@ class MainActivity : Activity() {
     private fun setupCallButtons() {
         btnCall.setOnClickListener {
             if (!hasRequiredPermissions()) {
-                requestPermissions(allRequestedPermissions(), REQ_PERMISSIONS)
+                askPermissions()
                 return@setOnClickListener
             }
-            service?.callController?.placeCall()
+            // Servis uzerinden: mikrofon tipli on plan servisi kullanici
+            // etkilesimi aninda (uygulama ondeyken) yukseltilir.
+            service?.placeCall()
         }
-        btnAnswer.setOnClickListener { service?.callController?.answer() }
+        btnAnswer.setOnClickListener { service?.answerCall() }
         btnHangUp.setOnClickListener { service?.callController?.hangUp() }
         btnMute.setOnClickListener {
             val c = service?.callController ?: return@setOnClickListener
@@ -1145,7 +1232,7 @@ class MainActivity : Activity() {
                 return
             }
             REQ_PICK_VAULT -> {
-                val name = uri.lastPathSegment?.substringAfterLast('/') ?: "dosya"
+                val name = uri.lastPathSegment?.substringAfterLast('/') ?: getString(R.string.file_fallback)
                 // Sifreleme arka planda: buyuk bir dosya secilirse ana is
                 // parcaciginda yapmak uygulamayi donduruyordu.
                 service?.vault?.addFile(uri, name)
@@ -1165,7 +1252,7 @@ class MainActivity : Activity() {
                 uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
-        pendingPhoto = (uri.lastPathSegment?.substringAfterLast('/') ?: "foto") to uri.toString()
+        pendingPhoto = (uri.lastPathSegment?.substringAfterLast('/') ?: getString(R.string.photo_fallback)) to uri.toString()
         showTab(Tab.CHAT)
     }
 
@@ -1251,6 +1338,8 @@ class MainActivity : Activity() {
             if (hasRequiredPermissions()) {
                 onPermissionsReady()
             } else {
+                // Kalici ret: sistem bir daha iletisim kutusu gostermez; serit
+                // dugmesi artik uygulama ayarlarina goturur.
                 toast(getString(R.string.toast_need_permissions))
             }
             updateControlsEnabled()
@@ -1269,6 +1358,119 @@ class MainActivity : Activity() {
         btnListen.isEnabled = ok
         btnConnect.isEnabled = ok
         if (!ok) btnPtt.isEnabled = false
+
+        // Izin yoksa ekran "BOSTA" yazip bos bir cihaz listesiyle beklemesin:
+        // durum satiri ve serit nedenini ve cikis yolunu gostersin.
+        bannerPerm.visibility = if (ok) View.GONE else View.VISIBLE
+        if (!ok) {
+            btnPerm.setText(if (permissionsBlocked()) R.string.perm_settings else R.string.perm_grant)
+            if (service == null) txtStatus.text = getString(R.string.status_need_perm)
+            setDeviceList(listOf(getString(R.string.spinner_need_perm)))
+        }
+    }
+
+    private fun permissionPrefs() = getSharedPreferences("izinler", Context.MODE_PRIVATE)
+
+    /**
+     * Zorunlu izinlerden biri kalici olarak reddedildi mi? Sistem iletisim
+     * kutusunu bir daha gostermiyorsa (en az bir kez istenmis ve gerekce
+     * gosterilmemesi isteniyorsa) tek yol uygulama ayarlaridir.
+     */
+    private fun permissionsBlocked(): Boolean {
+        if (!permissionPrefs().getBoolean(PREF_ASKED, false)) return false
+        return requiredPermissions().any {
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED &&
+                    !shouldShowRequestPermissionRationale(it)
+        }
+    }
+
+    /** Ilk kez: once neden istendigini anlat. Sonra: dogrudan iste ya da ayarlara git. */
+    private fun askPermissions() {
+        if (hasRequiredPermissions()) {
+            updateControlsEnabled()
+            return
+        }
+        when {
+            permissionsBlocked() -> showPermissionsBlocked()
+            !permissionPrefs().getBoolean(PREF_RATIONALE_SHOWN, false) -> showPermissionRationale()
+            else -> requestRequiredPermissions()
+        }
+    }
+
+    private fun requestRequiredPermissions() {
+        permissionPrefs().edit().putBoolean(PREF_ASKED, true).apply()
+        requestPermissions(allRequestedPermissions(), REQ_PERMISSIONS)
+    }
+
+    private fun showPermissionRationale() {
+        if (isFinishing || hasRequiredPermissions()) return
+        permissionPrefs().edit().putBoolean(PREF_RATIONALE_SHOWN, true).apply()
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.perm_title)
+            .setMessage(R.string.perm_body)
+            .setPositiveButton(R.string.perm_continue) { _, _ -> requestRequiredPermissions() }
+            .setNegativeButton(R.string.perm_later) { _, _ -> updateControlsEnabled() }
+            .setOnCancelListener { updateControlsEnabled() }
+            .show()
+    }
+
+    private fun showPermissionsBlocked() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.perm_title)
+            .setMessage(R.string.perm_blocked_body)
+            .setPositiveButton(R.string.perm_open_settings) { _, _ -> openAppSettings() }
+            .setNegativeButton(R.string.about_close, null)
+            .show()
+    }
+
+    private fun openAppSettings() {
+        runCatching {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    .setData(Uri.parse("package:$packageName"))
+            )
+        }.onFailure { toast(getString(R.string.fsi_settings_failed)) }
+    }
+
+    // ---------- hakkinda ----------
+
+    private fun versionName(): String = runCatching {
+        packageManager.getPackageInfo(packageName, 0).versionName
+    }.getOrNull().orEmpty()
+
+    /**
+     * Hakkinda: surum, kisa aciklama, gizlilik politikasi (tarayicida; uygulama
+     * INTERNET izni istemez), izinler ve iletisim. Kapali test kullanicisinin
+     * gizlilik politikasina uygulamanin icinden ulasabilmesi icin.
+     */
+    private fun showAbout() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.about_title)
+            .setMessage(getString(R.string.about_body, versionName()))
+            .setPositiveButton(R.string.about_privacy) { _, _ -> openLink(getString(R.string.privacy_url)) }
+            .setNeutralButton(R.string.about_permissions) { _, _ -> openAppSettings() }
+            .setNegativeButton(R.string.about_close, null)
+            .show()
+    }
+
+    private fun openLink(url: String) {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+        }.onFailure { toast(getString(R.string.link_open_failed, url)) }
+    }
+
+    /**
+     * Cihaz listesini kurar ama kullanicinin secimini korur. onResume her
+     * seferinde listeyi yeniden kurdugu icin (Ayarlar'dan donus, foto secimi)
+     * secim hep ilk cihaza donuyordu.
+     */
+    private fun setDeviceList(labels: List<String>) {
+        val previous = (spinnerDevices.selectedItem as? String)
+        val adapter = ArrayAdapter(this, R.layout.spinner_item, labels)
+        adapter.setDropDownViewResource(R.layout.spinner_item)
+        spinnerDevices.adapter = adapter
+        val keep = previous?.let { labels.indexOf(it) } ?: -1
+        if (keep >= 0) spinnerDevices.setSelection(keep)
     }
 
     // ---------- kurulum ----------
@@ -1293,21 +1495,13 @@ class MainActivity : Activity() {
         if (!adapter.isEnabled) {
             txtStatus.text = getString(R.string.status_bt_off)
             pairedDevices = emptyList()
-            spinnerDevices.adapter = ArrayAdapter(
-                this,
-                android.R.layout.simple_spinner_dropdown_item,
-                listOf(getString(R.string.spinner_bt_off))
-            )
+            setDeviceList(listOf(getString(R.string.spinner_bt_off)))
             return
         }
 
         pairedDevices = adapter.bondedDevices?.toList().orEmpty()
         val labels = pairedDevices.map { "${it.name ?: "?"} (${it.address})" }
-        spinnerDevices.adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_dropdown_item,
-            if (labels.isEmpty()) listOf(getString(R.string.spinner_no_paired)) else labels
-        )
+        setDeviceList(if (labels.isEmpty()) listOf(getString(R.string.spinner_no_paired)) else labels)
     }
 
     override fun onResume() {
@@ -1320,14 +1514,74 @@ class MainActivity : Activity() {
             service?.clearMessageNotification()
         }
         if (hasRequiredPermissions()) onPermissionsReady()
+        // Ayarlar'dan izin verip donulduyse serit ve dugmeler hemen guncellensin.
+        updateControlsEnabled()
         refreshPtt()
         service?.tape?.setVisible(true)
+        service?.setUiVisible(true)
+        maybePromptFullScreenIntent()
+    }
+
+    // ---------- tam ekran cagri izni (API 34+) ----------
+
+    /**
+     * Android 14+ gelen cagri ekraninin kilit ekraninda acilmasi icin
+     * USE_FULL_SCREEN_INTENT izni kullanici tarafindan kapatilabiliyor. Kapaliysa
+     * cagri yine ust bildirim olarak gelir; kullaniciya bir kez sorulur ve
+     * ayar sayfasina goturulur. "Simdi degil" derse bir daha sorulmaz.
+     */
+    private fun maybePromptFullScreenIntent() {
+        val prefs = getSharedPreferences("izinler", Context.MODE_PRIVATE)
+        val canUse = if (Build.VERSION.SDK_INT >= 34) {
+            runCatching {
+                getSystemService(android.app.NotificationManager::class.java)
+                    ?.canUseFullScreenIntent() == true
+            }.getOrDefault(true)
+        } else true
+        if (!com.voyagerroc.laserdeck.ptt.call.ForegroundPolicy.shouldPromptFullScreenIntent(
+                Build.VERSION.SDK_INT, canUse, prefs.getBoolean("fsi_reddedildi", false)
+            )
+        ) return
+        // Ilk acilista izin aciklamasi ve acilis dizisiyle ust uste binmesin:
+        // once zorunlu izinler, sonra (bir sonraki onResume'da) bu oneri.
+        if (!hasRequiredPermissions() || paneBoot.visibility == View.VISIBLE) return
+        if (fsiDialogShown) return
+        fsiDialogShown = true
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.fsi_prompt_title)
+            .setMessage(R.string.fsi_prompt_body)
+            .setPositiveButton(R.string.fsi_prompt_open) { _, _ -> openFullScreenIntentSettings() }
+            .setNegativeButton(R.string.fsi_prompt_later) { _, _ ->
+                prefs.edit().putBoolean("fsi_reddedildi", true).apply()
+            }
+            .show()
+    }
+
+    private var fsiDialogShown = false
+
+    private fun openFullScreenIntentSettings() {
+        if (Build.VERSION.SDK_INT < 34) return
+        runCatching {
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+                    .setData(Uri.parse("package:$packageName"))
+            )
+        }.onFailure {
+            // Bazi ureticiler bu sayfayi sunmuyor: uygulama bildirim ayarlarina dus.
+            runCatching {
+                startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                )
+            }.onFailure { toast(getString(R.string.fsi_settings_failed)) }
+        }
     }
 
     override fun onPause() {
         super.onPause()
         resumed = false
         service?.chatVisible = false
+        service?.setUiVisible(false)
         // Konum alicisi yalnizca ekran ondeyken acik: arka planda konum okunmaz.
         service?.tape?.setVisible(false)
     }
@@ -1340,12 +1594,23 @@ class MainActivity : Activity() {
 
     private fun connectToSelected() {
         if (!hasRequiredPermissions()) {
-            requestPermissions(allRequestedPermissions(), REQ_PERMISSIONS)
+            askPermissions()
             return
         }
         val device = pairedDevices.getOrNull(spinnerDevices.selectedItemPosition)
         if (device == null) {
-            toast(getString(R.string.toast_pair_first))
+            // Bos durumdan cikis yolu: yalnizca toast degil, dogrudan
+            // Bluetooth ayarlarina goturen bir secenek.
+            val btOn = getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
+            android.app.AlertDialog.Builder(this)
+                .setTitle(if (btOn) R.string.nopeer_title else R.string.bt_off_title)
+                .setMessage(if (btOn) R.string.nopeer_body else R.string.bt_off_body)
+                .setPositiveButton(R.string.open_bt_settings) { _, _ ->
+                    runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                        .onFailure { toast(getString(R.string.toast_pair_first)) }
+                }
+                .setNegativeButton(R.string.about_close, null)
+                .show()
             return
         }
         startPttService()
@@ -1373,7 +1638,7 @@ class MainActivity : Activity() {
 
         serviceJobs += uiScope.launch {
             transport.state.collect { s ->
-                txtStatus.text = PttService.stateText(s)
+                txtStatus.text = PttService.stateText(this@MainActivity, s)
                 viewLinkRule.setBackgroundColor(
                     getColor(if (s is TransportState.Connected) R.color.lazer else R.color.cizgi)
                 )
@@ -1384,6 +1649,13 @@ class MainActivity : Activity() {
         }
         serviceJobs += uiScope.launch {
             svc.logs.collect { msg -> appendLog(msg) }
+        }
+        // Servis uyarilari (ör. cagri mikrofonu on plan servisine eklenemedi)
+        // sessizce yutulmaz: kullaniciya gosterilir.
+        serviceJobs += uiScope.launch {
+            svc.alerts.collect { res ->
+                Toast.makeText(this@MainActivity, res, Toast.LENGTH_LONG).show()
+            }
         }
         serviceJobs += uiScope.launch {
             svc.pttEvents.collect { refreshPtt() }

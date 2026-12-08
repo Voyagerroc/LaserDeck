@@ -33,18 +33,17 @@
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- İnternet YALNIZCA sürüm denetimi için: tek bir HTTPS GET ile
-         "daha yeni sürüm var mı?" sorulur. Ne kullanıcı verisi ne tanımlayıcı
-         ne de istatistik gönderilir; ses ve mesajlar asla cihazdan çıkmaz.
-         Uygulamanın kendi işi (telsiz, çağrı, mesaj) internetsiz çalışır. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- INTERNET burada YOK: Play sürümü hiç ağ kullanmaz. Sürüm denetimi
+         yalnızca yan yükleme dağıtımındadır; izin src/site/AndroidManifest.xml'de. -->
 
     <!-- Arka planda çalışan telsiz servisi.
          "connectedDevice" her zaman açık: servisin işi eşleşmiş telefonla
          Bluetooth bağlantısını canlı tutmak. "microphone" ise yalnızca çağrı
          süresince eklenir — bas-konuşta mikrofon uygulama ön plandayken
          kullanılıyor, çağrıda ise telefon kulağa gidince ekran kapandığı için
-         arka planda da gerekiyor. -->
+         arka planda da gerekiyor. Mikrofon tipi yalnızca kullanıcı etkileşimiyle
+         (arama başlatma / yanıtlama) ya da uygulama öndeyken eklenir; gelen
+         çağrı çalarken EKLENMEZ (Android 14+ while-in-use kuralı). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <!-- Çağrı sırasında mikrofon ekran kapalıyken de açık kalmalı (telefonu
@@ -57,7 +56,11 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Yakınlık sensörüyle ekran söndürme kilidi -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Gelen çağrı ekranı kilit ekranının üstünde açılabilsin -->
+    <!-- Gelen çağrı ekranı kilit ekranının üstünde açılabilsin. Çekirdek işlev
+         iki cihaz arası sesli arama olduğu için Play Console'da "Full-screen
+         intent" beyanı yapılır. API 34+ izin geri alınabilir: PttService
+         NotificationManager.canUseFullScreenIntent() ile denetler ve izin
+         yoksa yüksek öncelikli (heads-up) çağrı bildirimine düşer. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <!-- API 33+ : kalıcı bildirim için çalışma zamanında istenir -->
@@ -79,7 +82,9 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.LaserDeck"
-        android:allowBackup="false">
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
+        android:localeConfig="@xml/locales_config">
 
         <activity
             android:name=".MainActivity"

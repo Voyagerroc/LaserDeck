@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13+ uygulama basina dil secimi (Ayarlar > Uygulamalar > Dil).
+     values/ Ingilizce (yedek dil), values-en/ ayni kopya, values-tr/ Turkce. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="tr" />
+</locale-config>

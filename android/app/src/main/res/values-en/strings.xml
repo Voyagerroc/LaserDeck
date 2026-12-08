@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Exact copy of values/strings.xml (StringResourcesTest checks it).
+      Why a copy: with English only in the unqualified values/, a device whose
+      language list is e.g. "Deutsch, English, Turkce" finds no folder for en,
+      moves on to tr and opens in Turkish. An explicit values-en/ makes English
+      win there. Edit both files together.
+    -->
+    <string name="app_name">LaserDeck PTT</string>
+
+    <!-- status -->
+    <string name="label_link">LINK</string>
+    <string name="status_idle">IDLE</string>
+    <string name="status_listening">WAITING</string>
+    <string name="status_connecting">CONNECTING · %1$s</string>
+    <string name="status_connected">CONNECTED · %1$s</string>
+    <string name="status_no_bluetooth">NO BLUETOOTH ON THIS DEVICE</string>
+    <string name="status_bt_off">BLUETOOTH OFF</string>
+    <string name="status_no_adapter">NO BLUETOOTH ADAPTER</string>
+    <string name="spinner_bt_off">Bluetooth is off — turn it on in Settings</string>
+    <string name="spinner_no_paired">No paired device — pair one in Settings first</string>
+    <string name="toast_need_permissions">The app cannot work without microphone and Bluetooth permissions.</string>
+    <string name="toast_pair_first">Pair a device in Settings first.</string>
+
+    <!-- tabs -->
+    <string name="tab_radio">RADIO</string>
+    <string name="tab_chat">CHAT</string>
+
+    <!-- connection -->
+    <string name="label_device">PAIRED DEVICE</string>
+    <string name="btn_listen">[ WAIT ]</string>
+    <string name="btn_connect">[ CONNECT ]</string>
+    <string name="btn_disconnect">[ CUT ]</string>
+    <string name="hint_roles">// WAIT on one phone, CONNECT on the other</string>
+    <string name="label_log">SYSTEM LOG</string>
+
+    <!-- push-to-talk -->
+    <string name="ptt_hint">PUSH TO TALK</string>
+    <string name="ptt_live">ON AIR</string>
+    <string name="ptt_receiving">INCOMING</string>
+
+    <!-- call -->
+    <string name="call_place">[ CALL ]</string>
+    <string name="call_incoming">INCOMING CALL</string>
+    <string name="call_dialing">CALLING</string>
+    <string name="call_ringing">RINGING</string>
+    <string name="call_active">IN CALL</string>
+    <string name="call_answer">ANSWER</string>
+    <string name="call_end">END</string>
+    <string name="call_decline">DECLINE</string>
+    <string name="call_mute">MUTE</string>
+    <string name="call_speaker">SPEAKER</string>
+    <string name="call_you">YOU</string>
+    <string name="call_band_wide">WIDEBAND 16 kHz</string>
+    <string name="call_band_narrow">NARROWBAND 8 kHz</string>
+    <string name="call_dsp_on">ECHO + NOISE SUPPRESSION ON</string>
+    <string name="call_dsp_noise_only">NOISE SUPPRESSION ON · NO ECHO CANCELLER</string>
+    <string name="call_dsp_off">NO AUDIO PROCESSING — SPEAKER MAY HOWL</string>
+    <string name="call_ended_hung_up">Call ended</string>
+    <string name="call_ended_declined">Call declined</string>
+    <string name="call_ended_busy">The other side is busy</string>
+    <string name="call_ended_no_answer">No answer</string>
+    <string name="call_ended_missed">Missed call</string>
+    <string name="call_ended_link">Connection lost</string>
+    <string name="call_ended_failed">Call could not be set up</string>
+
+    <!-- messaging -->
+    <string name="chat_hint">type a message…</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_empty">No messages yet.\nOnce connected, you can chat here.</string>
+    <string name="chat_no_peer">Connect first to send a message.</string>
+    <string name="chat_too_long">Message too long (max %1$d characters).</string>
+    <string name="msg_queued">QUEUED</string>
+    <string name="msg_sent">SENT</string>
+    <string name="msg_delivered">DELIVERED</string>
+    <string name="notif_new_message">New message</string>
+
+    <!-- notification channels -->
+    <string name="notif_channel_link">PTT connection</string>
+    <string name="notif_channel_message">Incoming message</string>
+    <string name="notif_channel_call">Call</string>
+    <string name="notif_close">Close</string>
+
+    <!-- call microphone / full-screen permission -->
+    <string name="fgs_mic_failed_title">Call microphone restricted</string>
+    <string name="fgs_mic_failed">Android did not allow the call microphone to stay on in the background. Your voice may cut out when the screen turns off: keep LaserDeck open.</string>
+    <string name="fsi_prompt_title">Incoming call screen</string>
+    <string name="fsi_prompt_body">The \"Full screen notifications\" permission is off, so an incoming call cannot open full screen on the lock screen. While it stays off, calls appear only as a heads-up notification.</string>
+    <string name="fsi_prompt_open">OPEN SETTINGS</string>
+    <string name="fsi_prompt_later">NOT NOW</string>
+    <string name="fsi_settings_failed">Could not open the settings page.</string>
+
+    <!-- boot sequence -->
+    <string name="boot_kernel">kernel</string>
+    <string name="boot_frame">framing layer</string>
+    <string name="boot_radio">bluetooth radio</string>
+    <string name="boot_paired">paired devices</string>
+    <string name="boot_codec">voice codec</string>
+    <string name="boot_store">message store</string>
+    <string name="boot_carrier">carrier</string>
+    <string name="boot_on">ON</string>
+    <string name="boot_off">OFF</string>
+    <string name="boot_waiting">STANDBY</string>
+    <string name="boot_ready">ready</string>
+    <string name="boot_records">%1$d records</string>
+    <string name="boot_devices">%1$d devices</string>
+    <string name="boot_banner">VOYAGERROC · RF/OPTICAL LINK STACK</string>
+
+    <!-- update -->
+    <string name="update_available">[!] NEW VERSION %1$s READY</string>
+    <string name="update_button">[ UPDATE ]</string>
+    <string name="update_dismiss">×</string>
+    <string name="update_dismiss_desc">Skip this version</string>
+    <string name="update_failed">Could not open the browser.</string>
+    <string name="update_none">You already have the latest version.</string>
+
+    <!-- radar -->
+    <string name="radar_closing">▼ CLOSING IN</string>
+    <string name="radar_holding">═ STEADY</string>
+    <string name="radar_opening">▲ MOVING AWAY</string>
+    <string name="radar_no_signal">NO SIGNAL</string>
+    <string name="radar_paused">AUDIO ACTIVE</string>
+    <string name="radar_off">NO LINK</string>
+    <string name="radar_unsupported">ANDROID 12+</string>
+    <string name="radar_no_permission">NO PERMISSION</string>
+    <string name="radar_range">%1$s-%2$s m</string>
+
+    <!-- photo transfer -->
+    <string name="photo_send">Send photo</string>
+    <string name="photo_cancel">Cancel transfer</string>
+    <string name="photo_received">Received photo</string>
+    <string name="photo_pick">Choose photo</string>
+    <string name="photo_busy">A transfer is already running.</string>
+    <string name="photo_no_link">Connect first to send a photo.</string>
+    <string name="photo_sending">↑ %1$s · %2$d%%</string>
+    <string name="photo_receiving">↓ %1$s · %2$d%%</string>
+    <string name="photo_failed">Transfer failed: %1$s</string>
+
+    <!-- measurement -->
+    <string name="measure_title">MEASURE</string>
+    <string name="measure_start">[ MEASURE · 10 s ]</string>
+    <string name="measure_calibrate">[ CALIBRATE · 1 m ]</string>
+    <string name="measure_close">[ CLOSE ]</string>
+    <string name="measure_hold">HOLD STILL · %1$d%%</string>
+    <string name="measure_calibrating">HOLD AT 1 METRE · %1$d%%</string>
+    <string name="measure_calibrated">CALIBRATED FOR THIS DEVICE PAIR</string>
+    <string name="measure_uncalibrated">NOT CALIBRATED — CALIBRATE FIRST</string>
+    <string name="measure_cal_done">CALIBRATION SAVED</string>
+    <string name="measure_band">%1$s – %2$s m</string>
+    <string name="measure_fail_signal">NO SIGNAL</string>
+    <string name="measure_fail_few">NOT ENOUGH SAMPLES</string>
+    <string name="measure_fail_unstable">UNSTABLE — HOLD STILL AND TRY AGAIN</string>
+    <string name="measure_hw_yes">// hardware distance measurement supported</string>
+    <string name="measure_hint">// distance estimated from signal strength.
+// the error is multiplicative: it gets squared in an area,
+// so m² and m³ are deliberately NOT shown.
+// cannot measure through walls — obstacles inflate the distance.</string>
+
+    <!-- modules -->
+    <string name="tab_modules">MODULES</string>
+    <string name="mod_board">BROADCAST BOARD</string>
+    <string name="mod_board_hint">announce to everyone…</string>
+    <string name="mod_publish">[ PUBLISH ]</string>
+    <string name="mod_stop_publish">[ STOP ]</string>
+    <string name="mod_carrier">CARRIER NETWORK</string>
+    <string name="mod_carrier_hint">message to carry hand to hand…</string>
+    <string name="mod_post">[ DROP ]</string>
+    <string name="mod_show">SYNC SHOW</string>
+    <string name="mod_beacon">BEACON</string>
+    <string name="mod_strobe">STROBE</string>
+    <string name="mod_pulse">PULSE</string>
+    <string name="mod_audio">SOUND</string>
+    <string name="mod_stop">STOP</string>
+    <string name="mod_vault">PROXIMITY VAULT</string>
+    <string name="mod_unlock">OPEN</string>
+    <string name="mod_lock">LOCK</string>
+    <string name="mod_add">ADD</string>
+    <string name="mod_no_link">This module needs a connection.</string>
+    <string name="mod_board_empty">// no announcements in range</string>
+    <string name="mod_carrier_empty">// no messages in the bag</string>
+    <string name="mod_show_idle">// waiting for clock sync</string>
+    <string name="mod_show_ready">// sync ready · ±%1$d ms</string>
+    <string name="mod_show_running">// show running: %1$s</string>
+    <string name="mod_show_accuracy">// sync ±%1$d ms</string>
+    <string name="mod_show_master">// started on this device</string>
+    <string name="mod_show_slave">// started on the other device</string>
+    <string name="mod_carrier_forwarded">// %1$d messages carried forward this session</string>
+    <string name="mod_carrier_hops">[%1$d hops · %2$d left]</string>
+    <string name="mod_vault_empty">// vault is empty</string>
+    <string name="mod_vault_locked">LOCKED · %1$d files · contents unreadable</string>
+    <string name="mod_vault_unlocked">OPEN · key in memory · locks after 5 min</string>
+    <string name="mod_vault_unlocking">OPENING · requesting the key from the other phone…</string>
+    <string name="mod_vault_denied">DENIED · the other phone may be out of range</string>
+    <string name="mod_vault_nopeer">NO LINK · the vault opens only when both phones are together</string>
+
+    <!-- gps tape measure -->
+    <string name="mod_tape">GPS TAPE MEASURE</string>
+    <string name="mod_tape_on">[ GPS ON ]</string>
+    <string name="mod_tape_off">[ OFF ]</string>
+    <string name="mod_tape_mark_a">[ POINT A ]</string>
+    <string name="mod_tape_mark_b">[ POINT B ]</string>
+    <string name="mod_tape_again">[ NEW MEASUREMENT ]</string>
+    <string name="mod_tape_rule">A ├──────────────────┤ B</string>
+    <string name="mod_tape_idle">// receiver off. press GPS ON under open sky;\n// stand at point A and mark, walk, mark at B.</string>
+    <string name="mod_tape_no_permission">NO LOCATION PERMISSION · tap to grant\n// location is read only in this module, only while it is on</string>
+    <string name="mod_tape_gps_off">LOCATION SERVICE OFF · tap to turn it on in Settings</string>
+    <string name="mod_tape_searching">SEARCHING SATELLITES · %1$d visible</string>
+    <string name="mod_tape_fix">FIX ±%1$s m · %2$d/%3$d satellites</string>
+    <string name="mod_tape_marking">HOLD STILL · %1$d%%</string>
+    <string name="mod_tape_point">%1$s  ±%2$s m · %3$d fixes</string>
+    <string name="mod_tape_live">distance from A  %1$s m  ±%2$s</string>
+    <string name="mod_tape_result_band">± %1$s m · A→B bearing %2$d°</string>
+    <string name="mod_tape_same">SAME POINT · difference is below the noise</string>
+    <string name="mod_tape_stale">// %1$d min between the two points: the shared bias no longer cancels</string>
+    <string name="mod_tape_fail_fix">NO FIX · get a view of the sky, wait for satellites</string>
+    <string name="mod_tape_fail_few">NOT ENOUGH FIXES · hold still and retry in the open</string>
+    <string name="mod_tape_need_fine">Precise location is required: GPS does not work with approximate location.</string>
+    <string name="mod_tape_hint">// a single fix is ±3–5 m; the DIFFERENCE of two points is better:\n// satellite, orbit and ionosphere errors are the same in both\n// and cancel in the difference. the remaining error is shown as ±.\n// altitude is ignored. no measurement is error-free; this one is honest.</string>
+    <!-- UX pass (closed-test readiness): permissions, about, empty states -->
+    <string name="radar_desc">Radar: open distance measurement</string>
+    <string name="about_desc">About, privacy and permissions</string>
+    <string name="version_label">v%1$s [i]</string>
+    <string name="log_empty">// log is empty · start with WAIT or CONNECT</string>
+    <string name="status_need_perm">PERMISSION NEEDED</string>
+    <string name="spinner_need_perm">Grant permissions to list paired devices</string>
+    <string name="perm_banner">Radio and calls need the microphone and Nearby devices (Bluetooth) permissions.</string>
+    <string name="perm_grant">[ GRANT ]</string>
+    <string name="perm_settings">[ SETTINGS ]</string>
+    <string name="perm_title">Permissions</string>
+    <string name="perm_body">LaserDeck links two phones directly over Bluetooth. We will ask for:\n\n• Microphone: push-to-talk and voice calls.\n• Nearby devices (Bluetooth): connecting to the paired phone and the radar.\n• Notifications: the ongoing notification while the link is open, and incoming calls.\n\nLocation is not requested here; it is asked only if you turn on the GPS tape measure module. Voice and messages travel only between the two phones.</string>
+    <string name="perm_continue">Continue</string>
+    <string name="perm_later">Not now</string>
+    <string name="perm_blocked_body">The microphone or Nearby devices permission was permanently denied. Turn it on under Permissions in the app settings.</string>
+    <string name="perm_open_settings">Open settings</string>
+    <string name="about_title">LaserDeck PTT</string>
+    <string name="about_body">Version %1$s\n\nA push-to-talk radio that links two Android phones directly over Bluetooth. No account, no server, no ads; voice, messages and files travel only between the two phones. Chat history is stored only on this device and is deleted when the app is uninstalled.\n\nContact: erol@voyagerroctechnologies.com</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_permissions">Permissions</string>
+    <string name="about_close">Close</string>
+    <string name="link_open_failed">Could not open link: %1$s</string>
+    <string name="nopeer_title">No paired device</string>
+    <string name="nopeer_body">First pair the two phones under Android Settings &gt; Bluetooth, then come back. The list refreshes by itself.</string>
+    <string name="bt_off_title">Bluetooth is off</string>
+    <string name="bt_off_body">Turn Bluetooth on to connect. The list refreshes when you come back from Settings.</string>
+    <string name="open_bt_settings">Bluetooth settings</string>
+    <string name="mod_board_live">&gt; ON AIR: %1$s</string>
+    <string name="mod_board_limit">// limit %1$d bytes</string>
+    <string name="file_fallback">file</string>
+    <string name="photo_fallback">photo</string>
+    <string name="boot_prompt">&gt; READY_</string>
+    <!-- system log and runtime texts (Txt.of) -->
+    <string name="log_radio_no_adv">Radio: this device cannot advertise over BLE</string>
+    <string name="log_radio_adv_error">Radio: advertising error: %1$s</string>
+    <string name="log_radio_ext_adv_error">Radio: extended advertising error: %1$s</string>
+    <string name="log_radio_notice_no_fit">Radio: the notice does not fit on this device</string>
+    <string name="log_radio_notice_shrunk">Radio: the notice did not fit, limit lowered to %1$s bytes</string>
+    <string name="log_radio_adv_start_failed">Radio: advertising could not be started (%1$s)</string>
+    <string name="log_radio_scan_error">Radio: scan error: %1$s</string>
+    <string name="log_radio_scan_start_failed">Radio: scan could not be started (%1$s)</string>
+    <string name="log_call_frame_skipped">Call frame skipped: %1$s</string>
+    <string name="log_call_dialing">Call: calling %1$s</string>
+    <string name="log_call_incoming">Call: %1$s is calling</string>
+    <string name="log_call_glare">Call: both sides called at once — switched to the incoming call</string>
+    <string name="log_call_codec_failed">Call codec could not be set up: %1$s</string>
+    <string name="log_call_audio_stopped">Call audio stopped: %1$s</string>
+    <string name="log_call_audio_open_failed">Call audio could not be opened: %1$s</string>
+    <string name="log_call_ended_during_setup">Call ended while being set up</string>
+    <string name="log_call_band_wide">wideband 16 kHz</string>
+    <string name="log_call_band_narrow">narrowband 8 kHz</string>
+    <string name="log_call_open">Call open (%1$s, source=%2$s) — echo:%3$s noise:%4$s gain:%5$s</string>
+    <string name="log_call_no_aec">WARNING: the echo canceller is not active, the speaker may howl</string>
+    <string name="log_fx_on">on</string>
+    <string name="log_fx_off">off</string>
+    <string name="err_audio_focus_lost">audio focus lost (possibly a phone call)</string>
+    <string name="err_mic_open">microphone could not be opened (another app may be using it)</string>
+    <string name="err_mic_path_stopped">microphone path stopped</string>
+    <string name="err_playback_path_stopped">audio playback path stopped</string>
+    <string name="err_codec_unsupported">Unsupported codec id: %1$s</string>
+    <string name="log_msg_frame_skipped">Message frame skipped: %1$s</string>
+    <string name="log_msg_encode_failed">Message could not be encoded: %1$s</string>
+    <string name="log_chat_save_failed">Chat could not be saved: %1$s</string>
+    <string name="log_file_frame_skipped">File frame skipped: %1$s</string>
+    <string name="log_file_unreadable">File could not be read: %1$s</string>
+    <string name="log_transfer_rejected">Transfer was not accepted: %1$s</string>
+    <string name="log_transfer_error">Transfer error: %1$s</string>
+    <string name="log_photo_sent">Photo sent: %1$s</string>
+    <string name="log_photo_receiving">Receiving photo: %1$s</string>
+    <string name="log_transfer_out_of_order">Transfer out of order (expected %1$s, got %2$s)</string>
+    <string name="log_transfer_unverified">Transfer could not be verified — file discarded</string>
+    <string name="log_photo_received">Photo received: %1$s</string>
+    <string name="log_transfer_link_lost">Link dropped, transfer stopped</string>
+    <string name="err_stream_open">stream could not be opened</string>
+    <string name="log_board_on_air">Notice on air: %1$s</string>
+    <string name="log_board_stopped">Notice broadcast stopped</string>
+    <string name="log_carrier_frame_skipped">Carrier frame skipped: %1$s</string>
+    <string name="log_carrier_forwarded">Carrier: %1$s message(s) handed over</string>
+    <string name="log_carrier_received">Carrier: new message received (hop %1$s)</string>
+    <string name="log_tape_no_service">Tape measure: no location service on this device</string>
+    <string name="log_tape_open_failed">Tape measure: receiver could not be started: %1$s</string>
+    <string name="log_tape_on">Tape measure: satellite receiver on</string>
+    <string name="log_tape_off">Tape measure: satellite receiver off</string>
+    <string name="log_tape_mark_a">Tape measure A: ±%1$s m, %2$s fixes, scatter %3$s m</string>
+    <string name="log_tape_result">Tape measure A→B: %1$s m ±%2$s m, bearing %3$s°</string>
+    <string name="log_vault_frame_skipped">Vault frame skipped: %1$s</string>
+    <string name="log_vault_no_reply">Vault: the other side did not respond</string>
+    <string name="log_vault_proximity_failed">Vault: proximity condition not met, key withheld</string>
+    <string name="log_vault_opened">Vault unlocked</string>
+    <string name="log_vault_autolocked">Vault locked itself</string>
+    <string name="log_show_frame_skipped">Show frame skipped: %1$s</string>
+    <string name="log_show_clock_not_ready">Show: clock sync is not ready yet</string>
+    <string name="log_show_no_audio">Show: no audio file selected on this device</string>
+    <string name="log_show_audio_open_failed">Show: audio file could not be opened</string>
+    <string name="log_rx_frame_skipped">RX frame skipped: %1$s</string>
+    <string name="log_tx_open_failed">TX could not start (the microphone may be busy): %1$s</string>
+    <string name="log_tx_started">TX: talk started (codec=%1$s)</string>
+    <string name="log_tx_mic_failed">TX: microphone could not be opened: %1$s</string>
+    <string name="log_tx_ended">TX: talk ended</string>
+    <string name="log_rx_codec_failed">RX: codec could not be set up: %1$s</string>
+    <string name="log_rx_started">RX: the other side is talking (codec=%1$s)</string>
+    <string name="log_rx_ended">RX: the other side stopped talking</string>
+    <string name="log_pong">PONG received (seq=%1$s)</string>
+    <string name="log_rx_reset">RX: link dropped, receive reset</string>
+    <string name="log_no_adapter">ERROR: Bluetooth adapter not found</string>
+    <string name="log_listening">Waiting… Tap CONNECT on the other phone.</string>
+    <string name="log_link_closed">Link closed.</string>
+    <string name="log_fgs_mic_warn">Warning: the call microphone is only guaranteed while the app is open</string>
+    <string name="log_fgs_start_failed">Foreground service could not be started: %1$s</string>
+    <string name="log_fsi_missing">No full-screen call permission: the call was shown as a heads-up notification</string>
+    <string name="log_radar_frame_skipped">Radar frame skipped: %1$s</string>
+    <string name="log_radar_no_handshake">Radar: no handshake reply — the other side may be running an older version</string>
+    <string name="log_radar_handshake_ok">Radar: handshake complete</string>
+    <string name="log_radar_calibrated">Radar calibrated: 1 m = %1$s dBm (%2$s)</string>
+    <string name="log_radar_two_way">two-way</string>
+    <string name="log_radar_one_way">one-way</string>
+    <string name="log_radar_diag">Radar diagnostics: handshake=%1$s advertising=%2$s scan=%3$s peer-report=%4$s</string>
+    <string name="log_diag_ok">ok</string>
+    <string name="log_diag_pending">PENDING</string>
+    <string name="log_diag_on">on</string>
+    <string name="log_diag_off">OFF</string>
+    <string name="log_diag_arriving">arriving</string>
+    <string name="log_diag_none">none</string>
+    <string name="log_clock_frame_skipped">Clock frame skipped: %1$s</string>
+    <string name="status_retry">No link — retrying in %1$ss</string>
+</resources>

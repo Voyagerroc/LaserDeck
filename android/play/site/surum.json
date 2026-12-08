@@ -1,6 +1,6 @@
 {
-  "versionCode": 14,
-  "versionName": "2.1.0",
-  "apk": "https://laserdeck-ptt.voyagerroc.workers.dev/laserdeck-ptt-2.1.0.apk",
-  "notes": "GPS serit metre modulu: tek telefonla A-B mesafesi (+/- bandiyla). Radar olcum kipi iki yonlu ve ilan gucu duzeltmesi."
+  "versionCode": 15,
+  "versionName": "2.1.1",
+  "apk": "https://laserdeck-ptt.voyagerroc.workers.dev/laserdeck-ptt-2.1.1.apk",
+  "notes": "Google Play sürümünde uygulama içi güncelleme denetimi ve internet izni kaldırıldı; güncellemeleri artık yalnızca Play yapar. Gelen çağrı kilit ekranında tam ekran açılamıyorsa üst bildirim olarak gelir ve izni açmak için yol gösterilir. Çağrı mikrofonu yanıtladığınız anda etkinleşir; Android arka planda izin vermezse uyarı görünür. İngilizce arayüz eklendi, uygulama küçüldü."
 }

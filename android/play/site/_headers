@@ -7,9 +7,10 @@
 /index.html
   Cache-Control: no-cache
 
-# Kurulum kapisi: TEST_ACIK bayragi degisince testcilerin hemen gormesi gerek.
+# Eski kapali test sayfasi artik yalnizca Google Play'e yonlendiriyor.
 /test.html
   Cache-Control: no-cache
+  X-Robots-Tag: noindex
 
 # Surum bildirimi onbellege alinirsa uygulama guncellemeyi hic gormez.
 /surum.json

@@ -61,7 +61,7 @@ class PttController(
             // istisnayla süreci öldürmesin: hata = düşen çerçeve.
             transport.incoming.collect { frame ->
                 runCatching { handleIncoming(frame) }
-                    .onFailure { log("RX çerçeve atlandı: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_rx_frame_skipped, it.message)) }
             }
         }
     }
@@ -77,7 +77,7 @@ class PttController(
         val engine = runCatching { AudioEngine(codec) }.getOrElse {
             runCatching { codec.release() }
             talking.set(false)
-            log("TX açılamadı (mikrofon meşgul olabilir): ${it.message}")
+            log(Txt.of(R.string.log_tx_open_failed, it.message))
             onStateChanged()
             return
         }
@@ -89,12 +89,12 @@ class PttController(
             ((codec.sampleRate shr 8) and 0xFF).toByte()
         )
         send(LinkProtocol.TYPE_AUDIO_START, startPayload)
-        log("TX: konuşma başladı (codec=${codec.id})")
+        log(Txt.of(R.string.log_tx_started, codec.id))
 
         synchronized(txBatch) { txBatch.reset(); txBatchCount = 0 }
         runCatching { engine.startCapture { encoded -> queueEncodedFrame(encoded) } }
             .onFailure {
-                log("TX: mikrofon açılamadı: ${it.message}")
+                log(Txt.of(R.string.log_tx_mic_failed, it.message))
                 stopTalking()
                 return
             }
@@ -110,7 +110,7 @@ class PttController(
         txEngine = null
         flushBatch()
         send(LinkProtocol.TYPE_AUDIO_END, ByteArray(0))
-        log("TX: konuşma bitti")
+        log(Txt.of(R.string.log_tx_ended))
         onStateChanged()
     }
 
@@ -161,10 +161,10 @@ class PttController(
                         engine.startPlayback()
                         rxEngine = engine
                         receiving.set(true)
-                    }.onFailure { log("RX: codec kurulamadı: ${it.message}") }
+                    }.onFailure { log(Txt.of(R.string.log_rx_codec_failed, it.message)) }
                 }
                 if (receiving.get()) {
-                    log("RX: karşı taraf konuşuyor (codec=$codecId)")
+                    log(Txt.of(R.string.log_rx_started, codecId))
                     onStateChanged()
                 }
             }
@@ -193,7 +193,7 @@ class PttController(
                     rxEngine = null
                 }
                 receiving.set(false)
-                log("RX: karşı taraf sustu")
+                log(Txt.of(R.string.log_rx_ended))
                 onStateChanged()
             }
 
@@ -201,7 +201,7 @@ class PttController(
                 send(LinkProtocol.TYPE_PONG, frame.payload)
 
             LinkProtocol.TYPE_PONG ->
-                log("PONG alındı (seq=${frame.seq})")
+                log(Txt.of(R.string.log_pong, frame.seq))
 
             // TYPE_TEXT / TYPE_TEXT_ACK: Messenger kendi toplayıcısıyla dinler.
         }
@@ -226,7 +226,7 @@ class PttController(
             rxEngine = null
         }
         if (receiving.compareAndSet(true, false)) {
-            log("RX: bağlantı koptu, alım sıfırlandı")
+            log(Txt.of(R.string.log_rx_reset))
             onStateChanged()
         }
     }

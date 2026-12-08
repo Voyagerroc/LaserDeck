@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.modules
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import com.voyagerroc.laserdeck.ptt.protocol.LinkFrame
 import com.voyagerroc.laserdeck.ptt.protocol.LinkProtocol
 import com.voyagerroc.laserdeck.ptt.transport.FrameTransport
@@ -94,7 +96,7 @@ class CarrierNetwork(
         scope.launch(Dispatchers.IO) {
             transport.incoming.collect { frame ->
                 runCatching { handle(frame) }
-                    .onFailure { log("Taşıyıcı çerçevesi atlandı: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_carrier_frame_skipped, it.message)) }
             }
         }
         scope.launch(Dispatchers.IO) {
@@ -191,7 +193,7 @@ class CarrierNetwork(
                         if (ok) _forwarded.value = _forwarded.value + 1
                         delay(40)
                     }
-                    if (toSend.isNotEmpty()) log("Taşıyıcı: ${toSend.size} mesaj aktarıldı")
+                    if (toSend.isNotEmpty()) log(Txt.of(R.string.log_carrier_forwarded, toSend.size))
                 }
             }
 
@@ -211,7 +213,7 @@ class CarrierNetwork(
                 if (!fresh) return
                 publish()
                 persist()
-                log("Taşıyıcı: yeni mesaj alındı (${parcel.hops + 1}. sıçrama)")
+                log(Txt.of(R.string.log_carrier_received, parcel.hops + 1))
             }
         }
     }

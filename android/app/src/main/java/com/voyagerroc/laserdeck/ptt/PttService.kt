@@ -10,7 +10,6 @@ import android.app.Service
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.os.Binder
 import android.os.Build
@@ -19,6 +18,7 @@ import com.voyagerroc.laserdeck.ptt.chat.ChatMessage
 import com.voyagerroc.laserdeck.ptt.chat.MessageStore
 import com.voyagerroc.laserdeck.ptt.call.CallController
 import com.voyagerroc.laserdeck.ptt.call.CallState
+import com.voyagerroc.laserdeck.ptt.call.ForegroundPolicy
 import com.voyagerroc.laserdeck.ptt.ble.BleRadio
 import com.voyagerroc.laserdeck.ptt.chat.Messenger
 import com.voyagerroc.laserdeck.ptt.modules.BroadcastBoard
@@ -64,6 +64,7 @@ class PttService : Service() {
         private const val VAULT_RANGE_M = 5f
         private const val NOTIF_ID = 1
         private const val NOTIF_MSG_ID = 2
+        private const val NOTIF_ALERT_ID = 3
         const val ACTION_START = "com.voyagerroc.laserdeck.ptt.action.START"
         const val ACTION_STOP = "com.voyagerroc.laserdeck.ptt.action.STOP"
         const val ACTION_ANSWER = "com.voyagerroc.laserdeck.ptt.action.ANSWER"
@@ -71,11 +72,11 @@ class PttService : Service() {
         const val EXTRA_OPEN_CHAT = "com.voyagerroc.laserdeck.ptt.extra.OPEN_CHAT"
         const val EXTRA_OPEN_CALL = "com.voyagerroc.laserdeck.ptt.extra.OPEN_CALL"
 
-        fun stateText(s: TransportState): String = when (s) {
-            is TransportState.Idle -> "BOŞTA"
-            is TransportState.Listening -> "BEKLENİYOR"
-            is TransportState.Connecting -> "BAĞLANIYOR · ${s.peer}"
-            is TransportState.Connected -> "BAĞLI · ${s.peer}"
+        fun stateText(context: android.content.Context, s: TransportState): String = when (s) {
+            is TransportState.Idle -> context.getString(R.string.status_idle)
+            is TransportState.Listening -> context.getString(R.string.status_listening)
+            is TransportState.Connecting -> context.getString(R.string.status_connecting, s.peer)
+            is TransportState.Connected -> context.getString(R.string.status_connected, s.peer)
             is TransportState.Error -> s.message
         }
     }
@@ -142,6 +143,24 @@ class PttService : Service() {
      */
     @Volatile var chatVisible = false
 
+    /**
+     * Uygulama ekranı önde mi (Activity onResume/onPause). Android 14+ mikrofon
+     * tipli ön plan servisini yalnızca uygulama görünürken ya da kullanıcı
+     * etkileşiminin hemen ardından kabul ediyor; karar [ForegroundPolicy]'de.
+     */
+    @Volatile var uiVisible = false
+        private set
+
+    /**
+     * Kullanıcıya gösterilmesi gereken uyarılar (string kaynak kimliği).
+     * Activity bunu toast olarak gösterir; ekran kapalıysa ayrıca bildirim atılır.
+     */
+    private val _alerts = MutableSharedFlow<Int>(
+        extraBufferCapacity = 4,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    val alerts: SharedFlow<Int> = _alerts
+
     /** Bekleyen (henüz okunmamış) mesaj metinleri — tek bildirimde toplanır. */
     private val unreadTexts = mutableListOf<String>()
 
@@ -169,6 +188,7 @@ class PttService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        Txt.init(this)
         createNotificationChannel()
 
         // Bluetooth'tan bagimsiz: adaptor yoksa da serit metre calissin.
@@ -176,7 +196,7 @@ class PttService : Service() {
 
         val adapter = getSystemService(BluetoothManager::class.java)?.adapter
         if (adapter == null) {
-            log("HATA: Bluetooth adaptörü bulunamadı")
+            log(Txt.of(R.string.log_no_adapter))
             return
         }
 
@@ -273,7 +293,9 @@ class PttService : Service() {
                 START_NOT_STICKY
             }
             ACTION_ANSWER -> {
-                callController?.answer()
+                // Bildirimdeki YANITLA bir kullanıcı etkileşimidir: mikrofon tipi
+                // tam şimdi (while-in-use istisnası geçerliyken) eklenir.
+                answerCall()
                 START_NOT_STICKY
             }
             ACTION_HANGUP -> {
@@ -297,7 +319,7 @@ class PttService : Service() {
 
     fun listen() {
         goForeground()
-        log("Dinleniyor... Diğer telefonda 'Bağlan'a bas.")
+        log(Txt.of(R.string.log_listening))
         scope.launch { transport?.startServer() }
     }
 
@@ -310,6 +332,73 @@ class PttService : Service() {
         scope.launch { transport?.connect(device) }
     }
 
+    /** Kullanıcı arama başlattı: ekran önde, mikrofon tipi şimdi eklenebilir. */
+    fun placeCall() {
+        val c = callController ?: return
+        if (c.isBusy) return
+        // Hat yoksa CallController.placeCall sessizce vazgecer; mikrofon tipi
+        // de hic eklenmemeli (bos yere mikrofonlu on plan servisi kalmasin).
+        if (transport?.state?.value !is TransportState.Connected) return
+        controller?.stopTalking()
+        requestMicrophone(ForegroundPolicy.Trigger.USER_PLACE_CALL)
+        c.placeCall()
+        // Yaris: hat bu arada koptuysa cagri baslamadi; tipi geri birak.
+        if (!c.isBusy && foreground && micType) {
+            goForeground(withMicrophone = false, allowDowngrade = true)
+        }
+    }
+
+    /** Kullanıcı gelen çağrıyı yanıtladı (ekrandan ya da bildirimden). */
+    fun answerCall() {
+        val c = callController ?: return
+        requestMicrophone(ForegroundPolicy.Trigger.USER_ANSWER)
+        c.answer()
+    }
+
+    /**
+     * Activity görünürlüğü. Ön plana dönüldüğünde çağrı sürüyor ama mikrofon
+     * tipi eklenememişse (ör. çağrı arka planda kurulduysa) burada yeniden denenir.
+     */
+    fun setUiVisible(visible: Boolean) {
+        uiVisible = visible
+        if (visible) requestMicrophone(ForegroundPolicy.Trigger.UI_VISIBLE)
+    }
+
+    private fun requestMicrophone(trigger: ForegroundPolicy.Trigger) {
+        val state = callController?.state?.value ?: CallState.Idle
+        if (micType) return
+        if (!ForegroundPolicy.shouldAddMicrophone(state, trigger, uiVisible)) return
+        if (!goForeground(withMicrophone = true)) reportMicrophoneFailure()
+    }
+
+    /**
+     * Mikrofon tipi eklenemedi: ekran kapalıyken çağrı sesi kesilebilir.
+     * Sessizce yutulmaz — kullanıcı uygulamayı açarsa ([setUiVisible]) yeniden denenir.
+     */
+    @SuppressLint("MissingPermission") // POST_NOTIFICATIONS Activity'de istenir
+    private fun reportMicrophoneFailure() {
+        _alerts.tryEmit(R.string.fgs_mic_failed)
+        if (uiVisible) return
+        val open = PendingIntent.getActivity(
+            this, 6,
+            Intent(this, MainActivity::class.java)
+                .setAction(Intent.ACTION_MAIN)
+                .putExtra(EXTRA_OPEN_CALL, true),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = Notification.Builder(this, CHANNEL_CALL_ID)
+            .setSmallIcon(android.R.drawable.stat_notify_error)
+            .setContentTitle(getString(R.string.fgs_mic_failed_title))
+            .setContentText(getString(R.string.fgs_mic_failed))
+            .setStyle(Notification.BigTextStyle().bigText(getString(R.string.fgs_mic_failed)))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        runCatching {
+            getSystemService(NotificationManager::class.java)?.notify(NOTIF_ALERT_ID, n)
+        }
+    }
+
     /** Bağlantıyı ve yeniden bağlanma döngüsünü durdurur, ön planı kapatır. */
     fun shutdown() {
         if (foreground) {
@@ -320,7 +409,7 @@ class PttService : Service() {
             // ekran kapaninca Android 14+ mikrofonu kesiyor.
             micType = false
         }
-        log("Hat kapatıldı.")
+        log(Txt.of(R.string.log_link_closed))
         scope.launch {
             controller?.onLinkLost()
             transport?.close()
@@ -332,6 +421,11 @@ class PttService : Service() {
      * Cagri surerken servisin on plan tipi mikrofonu da kapsamali: Android 14+
      * aksi halde ekran kapandiginda mikrofonu keser (telefonu kulaga goturunce
      * tam da bu olur).
+     *
+     * Mikrofon tipi GELEN cagri calarken EKLENMEZ: uygulama o anda cogunlukla
+     * arka plandadir ve Android 14+ bunu reddeder. Tip, kullanici yanitlayinca
+     * ([answerCall]) ya da arama baslatinca ([placeCall]) eklenir; uygulama
+     * ondeyken kendiliginden gelen durum degisiminde de denenir.
      */
     private fun onCallStateChanged(state: CallState) {
         val busy = state is CallState.Incoming || state is CallState.Dialing ||
@@ -341,7 +435,20 @@ class PttService : Service() {
             // disi kalinca ACTION_UP hic gelmez ve mikrofon acik kalirdi.
             // Konusmayi burada, dugmeden bagimsiz olarak kapatiyoruz.
             controller?.stopTalking()
-            goForeground(withMicrophone = true)
+            goForeground()
+            if (!micType && ForegroundPolicy.shouldAddMicrophone(
+                    state, ForegroundPolicy.Trigger.STATE_CHANGE, uiVisible
+                )
+            ) {
+                if (!goForeground(withMicrophone = true)) reportMicrophoneFailure()
+            }
+            if (state is CallState.Active && !micType) {
+                // Mikrofon tipi yok: ekran kapaninca ses kesilebilir. Kullanici bilsin.
+                log(Txt.of(R.string.log_fgs_mic_warn))
+            }
+        } else if (foreground && ForegroundPolicy.shouldDropMicrophone(state, micType)) {
+            // Cagri bitti: mikrofon tipini birak, yalnizca connectedDevice kalsin.
+            goForeground(withMicrophone = false, allowDowngrade = true)
         }
         syncRadioSharing()
         if (foreground) refreshNotification()
@@ -369,7 +476,7 @@ class PttService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "PTT bağlantısı",
+                getString(R.string.notif_channel_link),
                 NotificationManager.IMPORTANCE_LOW // sessiz, titreşimsiz kalıcı bildirim
             )
         )
@@ -378,7 +485,7 @@ class PttService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_MSG_ID,
-                "Gelen mesaj",
+                getString(R.string.notif_channel_message),
                 NotificationManager.IMPORTANCE_HIGH
             )
         )
@@ -387,7 +494,7 @@ class PttService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_CALL_ID,
-                "Cagri",
+                getString(R.string.notif_channel_call),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 setSound(null, null)
@@ -444,33 +551,43 @@ class PttService : Service() {
         }
     }
 
-    private var micType = false
+    // Cagri durumu IO is parcaciginda, gorunurluk ana is parcaciginda degisiyor.
+    @Volatile private var micType = false
 
-    private fun goForeground(withMicrophone: Boolean = false) {
-        // Zaten on plandaysak ve mikrofon tipi de eklenmisse yapacak bir sey yok.
-        if (foreground && (micType || !withMicrophone)) return
+    /**
+     * Ön plana geçer ya da tipini değiştirir. Başarılıysa true.
+     *
+     * [allowDowngrade] yalnızca çağrı bittiğinde mikrofon tipini bırakmak için;
+     * listen()/connectTo() gibi genel çağrılar süren çağrının mikrofonunu düşürmesin.
+     */
+    private fun goForeground(withMicrophone: Boolean = false, allowDowngrade: Boolean = false): Boolean {
+        // Zaten istenen durumdaysak yapacak bir sey yok.
+        if (foreground && withMicrophone && micType) return true
+        if (foreground && !withMicrophone && (!micType || !allowDowngrade)) return true
         if (!foreground) micType = false
         val notif = currentNotification()
         // Android 12+ arka planda baslatmayi, 14+ ise FGS tipi on kosullarini
-        // reddedebilir; bu hata uygulamayi cokertmemeli.
-        runCatching {
+        // reddedebilir; bu hata uygulamayi cokertmemeli ama yutulmamali da:
+        // cagiran taraf false gorup kullaniciya bildirir.
+        return runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 // connectedDevice: Bluetooth hattini canli tutar. microphone yalnizca
                 // cagri sirasinda eklenir - bas-konusta mikrofon uygulama ondeyken
                 // kullaniliyor, cagrida ise ekran kapaliyken de gerekiyor.
-                var types = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
-                // Mikrofon tipi API 30'da geldi; API 29'a bilinmeyen bir bit
-                // gonderirsek startForeground istisna atar.
-                if (withMicrophone && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    types = types or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-                }
+                val types = ForegroundPolicy.serviceTypes(Build.VERSION.SDK_INT, withMicrophone)
                 startForeground(NOTIF_ID, notif, types)
-                micType = micType || withMicrophone
+                micType = withMicrophone && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
             } else {
                 startForeground(NOTIF_ID, notif)
+                // API 29 ve alti: tip yok, mikrofon kisiti da yok.
+                micType = withMicrophone
             }
             foreground = true
-        }.onFailure { log("On plan servisi baslatilamadi: ${it.message}") }
+            true
+        }.getOrElse {
+            log(Txt.of(R.string.log_fgs_start_failed, it.message))
+            false
+        }
     }
 
     @SuppressLint("MissingPermission") // POST_NOTIFICATIONS Activity'de istenir
@@ -485,7 +602,7 @@ class PttService : Service() {
      *  bildirim golgesinde iki ayri kart durmasin. */
     private fun currentNotification(): Notification =
         buildCallNotification(callController?.state?.value ?: CallState.Idle)
-            ?: buildNotification(stateText(transport?.state?.value ?: TransportState.Idle))
+            ?: buildNotification(stateText(this, transport?.state?.value ?: TransportState.Idle))
 
     /**
      * Gelen/suren cagri bildirimi. Android 12+ icin CallStyle kullanilir:
@@ -558,9 +675,27 @@ class PttService : Service() {
                 ).build()
             )
         }
-        // Kilit ekranindaysa cagri ekranini dogrudan ac.
-        if (state is CallState.Incoming) b.setFullScreenIntent(open, true)
+        // Kilit ekranindaysa cagri ekranini dogrudan ac. API 34+ tam ekran izni
+        // geri alinmis olabilir: o zaman tam ekran istenmez, kanal IMPORTANCE_HIGH
+        // + CATEGORY_CALL oldugu icin bildirim heads-up olarak ustte cikar.
+        if (state is CallState.Incoming) {
+            if (ForegroundPolicy.useFullScreenIntent(Build.VERSION.SDK_INT, canUseFullScreenIntent())) {
+                b.setFullScreenIntent(open, true)
+            } else {
+                @Suppress("DEPRECATION") // API 25 ve alti icin; ustunde kanal onemi gecerli
+                b.setPriority(Notification.PRIORITY_MAX)
+                log(Txt.of(R.string.log_fsi_missing))
+            }
+        }
         return b.build()
+    }
+
+    /** API 34+ tam ekran intent izni hala verili mi (kullanici kapatabiliyor). */
+    fun canUseFullScreenIntent(): Boolean {
+        if (Build.VERSION.SDK_INT < 34) return true
+        return runCatching {
+            getSystemService(NotificationManager::class.java)?.canUseFullScreenIntent() == true
+        }.getOrDefault(false)
     }
 
     private fun buildNotification(text: String): Notification {
@@ -583,7 +718,7 @@ class PttService : Service() {
             .addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
-                    "Kapat",
+                    getString(R.string.notif_close),
                     stopIntent
                 ).build()
             )

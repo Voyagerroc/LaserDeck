@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.ranging
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
@@ -175,7 +177,7 @@ class RangingCoordinator(
         scope.launch(Dispatchers.IO) {
             transport.incoming.collect { frame ->
                 runCatching { handleIncoming(frame) }
-                    .onFailure { log("Radar çerçevesi atlandı: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_radar_frame_skipped, it.message)) }
             }
         }
         scope.launch(Dispatchers.IO) {
@@ -291,8 +293,11 @@ class RangingCoordinator(
             _calibration.value = calibrationStore.load(address)
             _measure.value = Measurement(done = true, calibrating = true)
             log(
-                "Radar kalibre edildi: 1 m = ${"%.1f".format(ref)} dBm" +
-                        if (refRemote != null) " (iki yönlü)" else " (tek yönlü)"
+                Txt.of(
+                    R.string.log_radar_calibrated,
+                    "%.1f".format(ref),
+                    Txt.of(if (refRemote != null) R.string.log_radar_two_way else R.string.log_radar_one_way)
+                )
             )
             return
         }
@@ -385,7 +390,7 @@ class RangingCoordinator(
                 val settled = sharedToken != null &&
                         SystemClock.elapsedRealtime() - lastSampleMs < SIGNAL_TIMEOUT_MS
                 if (attempt == HELLO_FAST_ATTEMPTS && sharedToken == null) {
-                    log("Radar: el sıkışma yanıtı yok — karşı sürüm eski olabilir")
+                    log(Txt.of(R.string.log_radar_no_handshake))
                 }
                 delay(
                     if (settled || attempt >= HELLO_FAST_ATTEMPTS) HELLO_RETRY_SLOW_MS
@@ -430,7 +435,7 @@ class RangingCoordinator(
                 if (theirToken != lastPeerToken) {
                     lastPeerToken = theirToken
                     sendHello()
-                    log("Radar: el sıkışma tamam")
+                    log(Txt.of(R.string.log_radar_handshake_ok))
                 }
                 startRadio()
             }
@@ -562,12 +567,16 @@ class RangingCoordinator(
             if (!audioActive && now - lastDiagMs > DIAG_PERIOD_MS) {
                 lastDiagMs = now
                 log(
-                    "Radar teşhis: el-sıkışma=" +
-                            (if (sharedToken != null) "tamam" else "BEKLİYOR") +
-                            " ilan=" + (if (radio.isAdvertising) "açık" else "KAPALI") +
-                            " tarama=" + (if (radio.isScanning) "açık" else "KAPALI") +
-                            " karşı-rapor=" +
-                            (if (remote != null && now - remoteTs < SIGNAL_TIMEOUT_MS) "geliyor" else "yok")
+                    Txt.of(
+                        R.string.log_radar_diag,
+                        Txt.of(if (sharedToken != null) R.string.log_diag_ok else R.string.log_diag_pending),
+                        Txt.of(if (radio.isAdvertising) R.string.log_diag_on else R.string.log_diag_off),
+                        Txt.of(if (radio.isScanning) R.string.log_diag_on else R.string.log_diag_off),
+                        Txt.of(
+                            if (remote != null && now - remoteTs < SIGNAL_TIMEOUT_MS) R.string.log_diag_arriving
+                            else R.string.log_diag_none
+                        )
+                    )
                 )
             }
             return

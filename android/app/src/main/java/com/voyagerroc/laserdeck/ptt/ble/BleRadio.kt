@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.ble
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.le.AdvertiseCallback
@@ -227,7 +229,7 @@ class BleRadio(
         lastAdvertiseAttempt = SystemClock.elapsedRealtime()
 
         val adv = advertiser ?: run {
-            log("Radyo: bu cihaz BLE ilanı yapamıyor")
+            log(Txt.of(R.string.log_radio_no_adv))
             return
         }
         // Karışık cihaz tuzağı: genişletilmiş ilanı, genişletilmiş tarama
@@ -259,7 +261,7 @@ class BleRadio(
         runCatching { adv.startAdvertising(settings, data, advertiseCallback) }
             .onFailure {
                 callbackRegistered = false
-                log("Radyo: ilan hatası: ${it.message}")
+                log(Txt.of(R.string.log_radio_adv_error, it.message))
             }
     }
 
@@ -281,7 +283,7 @@ class BleRadio(
         runCatching { adv.startAdvertisingSet(params, data, null, null, null, setCallback) }
             .onFailure {
                 setRegistered = false
-                log("Radyo: genişletilmiş ilan hatası: ${it.message}")
+                log(Txt.of(R.string.log_radio_ext_adv_error, it.message))
             }
     }
 
@@ -373,15 +375,15 @@ class BleRadio(
             val current = if (budgetOverride > 0) budgetOverride else fullBudget
             val next = current / 2
             if (next <= HEADER_MAX + 4) {
-                log("Radyo: duyuru bu cihazda sığmıyor")
+                log(Txt.of(R.string.log_radio_notice_no_fit))
                 synchronized(lock) { announcement = null }
                 return
             }
             budgetOverride = next
-            log("Radyo: duyuru sığmadı, sınır $next bayta indirildi")
+            log(Txt.of(R.string.log_radio_notice_shrunk, next))
             refreshAdvertising()
         } else {
-            log("Radyo: ilan başlatılamadı ($errorCode)")
+            log(Txt.of(R.string.log_radio_adv_start_failed, errorCode))
         }
     }
 
@@ -413,7 +415,7 @@ class BleRadio(
         runCatching {
             sc.startScan(listOf(filter), settings, scanCallback)
             scanning = true
-        }.onFailure { log("Radyo: tarama hatası: ${it.message}") }
+        }.onFailure { log(Txt.of(R.string.log_radio_scan_error, it.message)) }
     }
 
     private fun stopScan() {
@@ -431,7 +433,7 @@ class BleRadio(
 
         override fun onScanFailed(errorCode: Int) {
             scanning = false
-            log("Radyo: tarama başlatılamadı ($errorCode)")
+            log(Txt.of(R.string.log_radio_scan_start_failed, errorCode))
         }
     }
 

@@ -42,3 +42,10 @@ Thumbs.db
 .mimosa/
 .v2c/
 .video_agent/
+
+# Android imza anahtarlari ve parolalar asla repoya girmez (bkz. */signing/SIGNING.md)
+*.jks
+*.keystore
+keystore.properties
+signing-key-info*.txt
+cloud.properties

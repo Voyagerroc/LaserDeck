@@ -1,5 +1,8 @@
 package com.voyagerroc.laserdeck.ptt.audio
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
+
 /**
  * Ses codec soyutlaması. 20 ms'lik PCM çerçeveleriyle çalışır.
  *
@@ -53,7 +56,7 @@ interface VoiceCodec {
             ID_PCM -> PcmCodec()
             ID_AMR_NB -> AmrCodec.narrowBand()
             ID_AMR_WB -> AmrCodec.wideBand()
-            else -> throw IllegalArgumentException("Desteklenmeyen codec id: $id")
+            else -> throw IllegalArgumentException(Txt.of(R.string.err_codec_unsupported, id))
         }
     }
 }

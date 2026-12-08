@@ -20,8 +20,26 @@ android {
         applicationId = "com.voyagerroc.laserdeck.ptt"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "2.1.0"
+        versionCode = 15
+        versionName = "2.1.1"
+    }
+
+    // İki dağıtım kanalı, AYNI applicationId:
+    //  - play: Google Play. Uygulama içi güncelleme denetimi YOK, INTERNET izni YOK.
+    //    Play'den kurulan uygulama kendini Play dışından güncelleyemez/yönlendiremez
+    //    (Device and Network Abuse politikası). AAB: :app:bundlePlayRelease
+    //  - site: laserdeck-ptt.voyagerroc.workers.dev üzerinden yan yükleme. Sürüm
+    //    denetimi ve INTERNET yalnızca burada (src/site/). APK: :app:assembleSiteRelease
+    // İki kanal farklı anahtarla imzalanır (Play App Signing ve yerel anahtar);
+    // biri diğerinin üzerine kurulamaz.
+    flavorDimensions += "dist"
+    productFlavors {
+        create("play") {
+            dimension = "dist"
+        }
+        create("site") {
+            dimension = "dist"
+        }
     }
 
     signingConfigs {
@@ -33,7 +51,8 @@ android {
                 keyPassword = keystoreProps["keyPassword"] as String
                 // Yan yükleme (site üzerinden kurulum) için tüm şemalarla imzala.
                 // Varsayılanda yalnızca v2 üretiliyordu; bazı OEM doğrulayıcıları
-                // ve eski kurulum akışları v1 ya da v3 bekliyor.
+                // ve eski kurulum akışları v1 ya da v3 bekliyor. Play AAB'yi
+                // Play App Signing kendi anahtarıyla yeniden imzalar.
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
@@ -43,7 +62,14 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: kullanılmayan kod ve kaynaklar atılır. Uygulama yansıma ya da
+            // serileştirme kullanmıyor; korunması gerekenler proguard-rules.pro'da.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             if (keystoreProps.isNotEmpty()) {
                 signingConfig = signingConfigs.getByName("release")
             }

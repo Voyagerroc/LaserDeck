@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Play Console'a girilen gizlilik politikasi adresiyle ayni olmali
+         (android/play/console-adimlar.md). Tarayicida acilir; uygulamanin
+         INTERNET izni gerekmez. -->
+    <string name="privacy_url" translatable="false">https://laserdeck-ptt.voyagerroc.workers.dev/privacy-policy</string>
+    <string name="contact_email" translatable="false">erol@voyagerroctechnologies.com</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.audio
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes
@@ -176,7 +178,7 @@ class CallAudioSession(
                 when (change) {
                     AudioManager.AUDIOFOCUS_LOSS,
                     AudioManager.AUDIOFOCUS_LOSS_TRANSIENT ->
-                        onFatal("ses odagi kaybedildi (telefon gorusmesi olabilir)")
+                        onFatal(Txt.of(R.string.err_audio_focus_lost))
                 }
             }
             .build()
@@ -232,7 +234,7 @@ class CallAudioSession(
         voiceSource = rec != null
         if (rec == null) rec = tryRecorder(MediaRecorder.AudioSource.MIC, minBuf)
         if (rec == null) {
-            throw IllegalStateException("mikrofon açılamadı (başka uygulama kullanıyor olabilir)")
+            throw IllegalStateException(Txt.of(R.string.err_mic_open))
         }
         sourceName = if (voiceSource) "VOICE_COMMUNICATION" else "MIC"
         record = rec
@@ -347,7 +349,7 @@ class CallAudioSession(
                     if (++faults > MAX_FAULTS) { micDied = true; break }
                 }
             }
-            if (micDied && running.get()) onFatal("mikrofon yolu durdu")
+            if (micDied && running.get()) onFatal(Txt.of(R.string.err_mic_path_stopped))
         }, "call-capture").also { it.start() }
 
         val plc = PacketLossConcealer(codec.sampleRate, codec.frameSamples)
@@ -390,7 +392,7 @@ class CallAudioSession(
             }
             // Sessizce olmek yerine haber ver: eskiden cagri "acik" gorunup
             // sesi hic gelmiyordu.
-            if (died && running.get()) onFatal("ses calma yolu durdu")
+            if (died && running.get()) onFatal(Txt.of(R.string.err_playback_path_stopped))
         }, "call-playback").also { it.start() }
     }
 
