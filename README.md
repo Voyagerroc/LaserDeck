@@ -2,9 +2,9 @@
 
 Push-to-talk, voice calls, messages and photos between two nearby Android phones over Bluetooth, with no internet, server or account. For people who need to talk where there is no signal: field work, hiking, events, building sites.
 
-**Türkçe özet:** LaserDeck, birbirine yakın iki Android telefon arasında internet, sunucu veya hesap gerektirmeden bas-konuş, sesli arama, mesajlaşma ve fotoğraf aktarımı sağlayan bir uygulamadır. Bağlantı yalnızca Bluetooth üzerinden kurulur; kapsama alanı olmayan yerlerde iletişim için tasarlanmıştır. Uygulama şu an v2.1.1 sürümüyle Google Play kapalı testindedir.
+**Türkçe özet:** LaserDeck, birbirine yakın iki Android telefon arasında internet, sunucu veya hesap gerektirmeden bas-konuş, sesli arama, mesajlaşma ve fotoğraf aktarımı sağlayan bir uygulamadır. Bağlantı yalnızca Bluetooth üzerinden kurulur; kapsama alanı olmayan yerlerde iletişim için tasarlanmıştır. Uygulama Google Play kapalı testindedir; v2.1.1 (sürüm kodu 15) bu depoda hazırdır ancak henüz Play'e yüklenmemiştir (yükleme anahtarı sıfırlaması bekleniyor).
 
-**Status:** v2.1.1 (versionCode 15), Google Play closed testing. Unit tests, unsigned release builds and release lint run in CI; the two-phone physical acceptance test ([docs/ACCEPTANCE-TEST.md](docs/ACCEPTANCE-TEST.md)) is not recorded yet.
+**Status:** v2.1.1 (versionCode 15) is ready in this source but not yet uploaded to Google Play: the upload waits for the upload-key reset requested on 2026-12-07 ([android/signing/SIGNING.md](android/signing/SIGNING.md)). The Google Play closed test currently carries an earlier build. Unit tests, unsigned release builds and release lint run in CI; the two-phone physical acceptance test ([docs/ACCEPTANCE-TEST.md](docs/ACCEPTANCE-TEST.md)) is not recorded yet.
 
 [![CI status](https://github.com/Voyagerroc/LaserDeck/actions/workflows/ci.yml/badge.svg)](https://github.com/Voyagerroc/LaserDeck/actions/workflows/ci.yml)
 
@@ -13,7 +13,7 @@ Push-to-talk, voice calls, messages and photos between two nearby Android phones
   <img src="docs/assets/laserdeck-screens-light.webp" alt="Three real LaserDeck 2.1.0 screens: walkie-talkie tab, messages tab and modules tab showing the GPS tape measure, all idle." width="100%">
 </picture>
 
-*Real emulator screenshots (2.1.0 debug build, no second phone connected); only frames and labels were added. The app UI is in Turkish and English (follows the phone language) with a single fixed dark theme. Store graphics under `android/play/` are designed artwork, not device captures.*
+*Real emulator screenshots (2.1.0 debug build, no second phone connected); only frames and labels were added. The app UI is in Turkish and English (follows the phone language) with a single fixed dark theme. Store graphics under `android/play/` are designed artwork, not device captures. Before/after captures of the 2.1.1 UI changes (permission prompts, About dialog, readable version label and hints) are in [docs/ux/](docs/ux/README.md).*
 
 ## What it does
 
@@ -36,7 +36,7 @@ Everything runs over Bluetooth Classic RFCOMM. No internet, Wi-Fi, mobile data, 
 
 **Google Play (closed testing).** Package `com.voyagerroc.laserdeck.ptt`. Testers join at [play.google.com/apps/testing/com.voyagerroc.laserdeck.ptt](https://play.google.com/apps/testing/com.voyagerroc.laserdeck.ptt), then install from the [Play listing](https://play.google.com/store/apps/details?id=com.voyagerroc.laserdeck.ptt). Google Play installs and updates the app; the Play build contains no in-app updater and no internet permission. Production release follows the closed-test period.
 
-**Sideload APK (legacy).** [v2.1.0 release page](https://github.com/Voyagerroc/LaserDeck/releases/tag/v2.1.0) (pre-release): `laserdeck-ptt-2.1.0.apk` (about 1.2 MB) and `SHA256SUMS.txt`. Compare the SHA-256 before installing. Requires Android 8.0 (API 26) or newer. Product page: [voyagerroctechnologies.com/urunler/laserdeck](https://voyagerroctechnologies.com/urunler/laserdeck/). That APK is the existing public build, attached unchanged; it was not rebuilt from this source and is not proven byte-identical to it. See [docs/RELEASE.md](docs/RELEASE.md).
+**Sideload APK (legacy).** [v2.1.0 release page](https://github.com/Voyagerroc/LaserDeck/releases/tag/v2.1.0) (pre-release): `laserdeck-ptt-2.1.0.apk` (about 1.2 MB) and `SHA256SUMS.txt`. Compare the SHA-256 before installing. Requires Android 8.0 (API 26) or newer. Product page: [voyagerroctechnologies.com/urunler/laserdeck](https://voyagerroctechnologies.com/urunler/laserdeck/). That APK is the existing public build, attached unchanged; it was not rebuilt from this source and is not proven byte-identical to it. No 2.1.1 sideload APK or GitHub release has been published yet. See [docs/RELEASE.md](docs/RELEASE.md).
 
 **The two are signed differently.** The Play build is signed by Google (Play App Signing); the site/GitHub APK is signed with a local release key. Android will not install one over the other: uninstall the sideloaded app before installing from Play (chat history on the phone is lost).
 
@@ -80,6 +80,7 @@ docs/RELEASE.md     Release checklist and provenance notes
 docs/ACCEPTANCE-TEST.md  Two-phone acceptance checklist
 CHANGELOG.md        Release notes (source for Play "What's new" and surum.json)
 docs/assets/        README screenshots
+docs/ux/            Before/after emulator screenshots of the 2.1.1 UX pass
 ```
 
 **Build and test.** Requirements: JDK 17, Android SDK Platform 36, Git, and network access for the first dependency download. Set the SDK path via `sdk.dir` in a local `android/local.properties` (not committed) or `ANDROID_HOME`.

@@ -21,6 +21,11 @@ Dağıtımdan önce APK(lar) `site/` içine konur ve SHA-256 denetlenir. `surum.
 2.1.1'i gösteriyor: `laserdeck-ptt-2.1.1.apk` klasöre konmadan deploy edilirse yan yükleme
 kullanıcıları 404'e giden bir güncelleme şeridi görür.
 
+Durum (2026-12-08): canlı site hâlâ 2.1.0'ı gösteriyor (`surum.json` 2.1.0/14,
+`laserdeck-ptt-2.1.1.apk` 404). Depodaki `site/index.html` "v2.1.1 · Google Play
+kapalı test" yazıyor; versionCode 15 Play kapalı testine yüklenmeden ve 2.1.1 site
+APK'sı klasöre konmadan deploy etme, yoksa bu ifade erken yayınlanır.
+
 ```sh
 cd android
 ./gradlew :app:assembleSiteRelease          # keystore.properties gerekli (imzalı)

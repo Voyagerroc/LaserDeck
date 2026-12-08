@@ -76,3 +76,7 @@ claim. Signature verification does not establish device behavior, absence
 of vulnerabilities or Google Play approval. No physical-device acceptance
 test was performed for this record. A future GitHub release may link this
 existing artifact and its checksums; publication remains a separate step.
+
+As of 8 December 2026 there is no 2.1.1 (code 15) release record: the Play
+AAB has not been uploaded (it waits for the upload-key reset, see
+`android/signing/SIGNING.md`) and no 2.1.1 site APK has been published.

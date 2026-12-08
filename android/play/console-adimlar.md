@@ -26,6 +26,13 @@ anahtarı**dır. Anahtar ve `keystore.properties` artık bu bilgisayarda değil
 kaldır. Anahtar kaybolursa: Play Console → Kurulum → Uygulama imzalama →
 "Yükleme anahtarı sıfırlama isteği".
 
+**Durum (2026-12-08): sıfırlama bekliyor.** Eski yükleme anahtarı kayıp;
+2026-12-07'de yeni anahtar üretildi (SHA-256 `2A:66:0B…`) ve sıfırlama istendi,
+ayrıntı ve yeni anahtarın yeri: `../signing/SIGNING.md`. Konsol bildirimine göre
+yeni anahtar 2026-12-09 ~19:30'dan itibaren geçerli olur; o zamana kadar
+versionCode 15 yüklenemez ve aşağıdaki "Şimdi" adımları beklemededir. Kapalı
+testte şu an önceki AAB duruyor (Tarihçe, 2. ve 5. adım).
+
 `build/` gitignore'dadır; AAB depoda tutulmaz. CI aynı AAB'yi **imzasız**
 derleyerek kaynaktan derlenebildiğini doğrular (`.github/workflows/ci.yml`).
 

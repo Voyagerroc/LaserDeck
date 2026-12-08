@@ -10,6 +10,10 @@ Format: newest first. Dates are build dates on the branch, not publication dates
 
 ## [2.1.1] - 2026-12-07 (versionCode 15)
 
+Status (2026-12-08): not yet uploaded to Google Play. The upload waits for the
+upload-key reset requested on 2026-12-07 (`android/signing/SIGNING.md`). No
+2.1.1 site APK has been published either; the release site still serves 2.1.0.
+
 ### Sürüm notu (TR)
 Google Play sürümünde uygulama içi güncelleme denetimi ve internet izni kaldırıldı; güncellemeleri artık yalnızca Play yapar. Gelen çağrı kilit ekranında tam ekran açılamıyorsa üst bildirim olarak gelir ve izni açmak için yol gösterilir. Çağrı mikrofonu yanıtladığınız anda etkinleşir; Android arka planda izin vermezse uyarı görünür. İngilizce arayüz eklendi, uygulama küçüldü.
 
@@ -36,12 +40,42 @@ The Google Play version no longer checks for updates in-app and no longer reques
   flavors and fails if the Play manifest requests INTERNET. The never-running
   `.gitlab-ci.yml` was removed.
 - `android/play/site/test.html` (old closed-test page with an APK fallback)
-  now only points to Google Play.
+  now only points to Google Play. Privacy policy revision 4.
+- Closed-test UX pass: an explanation dialog appears before each permission
+  request; after a denial the status reads PERMISSION NEEDED with a GRANT
+  strip, and after a permanent denial the app opens app settings. CONNECT
+  with no paired device opens a dialog with a Bluetooth-settings shortcut
+  instead of a toast. System Back closes the measure panel instead of leaving
+  the app. An empty log shows a hint; the device list uses the app's
+  monospace style.
+- Readability: small labels go from 9-10sp to 11sp; the version label and
+  module hint text use `@color/soluk` instead of the divider colour (about
+  1.3:1 contrast). No palette, icon, splash or theme changes.
+- File-transfer SHA-256 verification moved to its own module
+  (`TransferIntegrity`).
 
 ### Added
 - JVM tests: update manifest parsing and version compare, installer-source
   guard, file-transfer SHA-256 verification, foreground-service type policy.
 - `docs/ACCEPTANCE-TEST.md`: two-phone acceptance checklist.
+- About dialog (tap `v2.1.1 [i]`): version, privacy policy link, permissions
+  and contact.
+- String-resource test (`StringResourcesTest`).
+- `docs/ux/`: before/after emulator screenshots of the UX pass.
+- `android/signing/SIGNING.md` and the public `upload_certificate.pem`;
+  `.gitignore` now blocks keystores.
+
+### Fixed
+- A Turkish phone with English as its second language got the English UI
+  (`values-tr`, `locales_config`).
+- The full-screen-notification prompt appears only after permissions are
+  handled and boot has finished.
+- The microphone foreground-service type is no longer added when ARA is
+  pressed without a live link.
+- The 'link dropped' log line appears only when a transfer was actually
+  running (no spurious line at start-up).
+- `micType` is volatile (call state and UI run on different threads).
+- Turkish button labels no longer wrap at 130% font size.
 
 ## [2.1.0] - 2026-11 (versionCode 14)
 
