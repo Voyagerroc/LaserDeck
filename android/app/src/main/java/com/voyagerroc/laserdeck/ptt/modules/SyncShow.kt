@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.modules
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.content.Context
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
@@ -114,7 +116,7 @@ class SyncShow(
         scope.launch(Dispatchers.IO) {
             transport.incoming.collect { frame ->
                 runCatching { handle(frame) }
-                    .onFailure { log("Gösteri çerçevesi atlandı: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_show_frame_skipped, it.message)) }
             }
         }
         scope.launch(Dispatchers.IO) {
@@ -139,7 +141,7 @@ class SyncShow(
     fun start(mode: Mode, durationMs: Long = DEFAULT_DURATION_MS): Boolean {
         if (transport.state.value !is TransportState.Connected) return false
         if (!clock.isFresh()) {
-            log("Gösteri: saat eşitlemesi henüz hazır değil")
+            log(Txt.of(R.string.log_show_clock_not_ready))
             return false
         }
         val startLocal = SystemClock.elapsedRealtimeNanos() + LEAD_MS * 1_000_000
@@ -264,7 +266,7 @@ class SyncShow(
     private suspend fun runAudio(startNanos: Long, durationMs: Long) {
         val uri = audioUri
         if (uri == null) {
-            log("Gösteri: bu cihazda ses dosyası seçilmedi")
+            log(Txt.of(R.string.log_show_no_audio))
             return
         }
         val mp = runCatching {
@@ -280,7 +282,7 @@ class SyncShow(
             }
         }.getOrNull()
         if (mp == null) {
-            log("Gösteri: ses dosyası açılamadı")
+            log(Txt.of(R.string.log_show_audio_open_failed))
             return
         }
         player = mp

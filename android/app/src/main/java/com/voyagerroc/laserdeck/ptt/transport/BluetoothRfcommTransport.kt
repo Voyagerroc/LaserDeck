@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.transport
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -115,7 +117,7 @@ class BluetoothRfcommTransport(
             }
             if (role == Role.CLIENT) {
                 _state.value =
-                    TransportState.Error("Bağlantı yok — ${delayMs / 1000}s sonra yeniden denenecek")
+                    TransportState.Error(Txt.of(R.string.status_retry, delayMs / 1000))
             }
             try {
                 Thread.sleep(delayMs)

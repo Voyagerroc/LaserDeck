@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.audio
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.annotation.SuppressLint
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -43,7 +45,7 @@ class AudioEngine(private val codec: VoiceCodec) {
             ?: openRecorder(MediaRecorder.AudioSource.MIC, minBuf)
             ?: run {
                 capturing.set(false)
-                throw IllegalStateException("mikrofon açılamadı (başka uygulama kullanıyor olabilir)")
+                throw IllegalStateException(Txt.of(R.string.err_mic_open))
             }
         record = rec
         rec.startRecording()

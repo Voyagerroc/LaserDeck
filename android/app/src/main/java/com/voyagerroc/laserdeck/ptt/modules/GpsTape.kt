@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.modules
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -264,7 +266,7 @@ class GpsTape(
     @SuppressLint("MissingPermission") // izin hemen üstte denetleniyor; Activity de sonucu bildiriyor
     private fun startListening() {
         val lm = locationManager ?: run {
-            log("Şerit metre: bu cihazda konum servisi yok")
+            log(Txt.of(R.string.log_tape_no_service))
             return
         }
         if (!hasFinePermission()) {
@@ -276,7 +278,7 @@ class GpsTape(
             lm.requestLocationUpdates(
                 LocationManager.GPS_PROVIDER, 500L, 0f, listener, Looper.getMainLooper()
             )
-        }.onFailure { log("Şerit metre: alıcı açılamadı: ${it.message}") }.isSuccess
+        }.onFailure { log(Txt.of(R.string.log_tape_open_failed, it.message)) }.isSuccess
         if (!ok) return
         listening = true
         registerGnss(lm)
@@ -285,7 +287,7 @@ class GpsTape(
             lastFixMs = 0L
         }
         startTick()
-        log("Şerit metre: uydu alıcısı açık")
+        log(Txt.of(R.string.log_tape_on))
     }
 
     @SuppressLint("MissingPermission")
@@ -306,7 +308,7 @@ class GpsTape(
         if (listening) {
             listening = false
             runCatching { lm?.removeUpdates(listener) }
-            log("Şerit metre: uydu alıcısı kapalı")
+            log(Txt.of(R.string.log_tape_off))
         }
         if (gnssRegistered) {
             gnssRegistered = false
@@ -413,7 +415,7 @@ class GpsTape(
         val start = a
         if (start == null) {
             a = mark
-            log("Şerit metre A: ±${fmt(mark.sigmaM)} m, ${mark.fixes} fix, saçılım ${fmt(result.scatterM)} m")
+            log(Txt.of(R.string.log_tape_mark_a, fmt(mark.sigmaM), mark.fixes, fmt(result.scatterM)))
         } else {
             val g = Geodesy.inverse(start.lat, start.lon, mark.lat, mark.lon)
             val gap = mark.atMs - start.atMs
@@ -423,7 +425,7 @@ class GpsTape(
             sigmaM = sqrt(start.sigmaM * start.sigmaM + mark.sigmaM * mark.sigmaM) * gain
             gapMs = gap
             b = mark
-            log("Şerit metre A→B: ${fmt(meters)} m ±${fmt(sigmaM)} m, yön ${bearingDeg.toInt()}°")
+            log(Txt.of(R.string.log_tape_result, fmt(meters), fmt(sigmaM), bearingDeg.toInt()))
         }
         publish()
     }

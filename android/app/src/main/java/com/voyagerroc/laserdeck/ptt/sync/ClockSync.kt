@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.sync
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.os.SystemClock
 import com.voyagerroc.laserdeck.ptt.protocol.LinkFrame
 import com.voyagerroc.laserdeck.ptt.protocol.LinkProtocol
@@ -72,7 +74,7 @@ class ClockSync(
         scope.launch(Dispatchers.IO) {
             transport.incoming.collect { frame ->
                 runCatching { handle(frame) }
-                    .onFailure { log("Saat çerçevesi atlandı: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_clock_frame_skipped, it.message)) }
             }
         }
         scope.launch(Dispatchers.IO) {

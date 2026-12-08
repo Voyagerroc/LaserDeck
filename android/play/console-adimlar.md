@@ -33,6 +33,12 @@ yeni anahtar 2026-12-09 ~19:30'dan itibaren geçerli olur; o zamana kadar
 versionCode 15 yüklenemez ve aşağıdaki "Şimdi" adımları beklemededir. Kapalı
 testte şu an önceki AAB duruyor (Tarihçe, 2. ve 5. adım).
 
+**AAB yeniden derlenmeli (2026-12-08):** versionCode 15 henüz yüklenmedi ve
+sürüm numarası değişmedi, ama kaynak değişti: yedek arayüz dili İngilizce oldu
+(`res/values/` İngilizce, `res/values-tr/` Türkçe) ve sistem günlüğü metinleri
+çevrilebilir kaynaklara taşındı. Daha önce derlenmiş bir vc15 AAB'si varsa
+**kullanma**; yükleme anahtarı geçerli olunca bu commit'ten yeniden derle ve imzala.
+
 `build/` gitignore'dadır; AAB depoda tutulmaz. CI aynı AAB'yi **imzasız**
 derleyerek kaynaktan derlenebildiğini doğrular (`.github/workflows/ci.yml`).
 
@@ -42,8 +48,8 @@ derleyerek kaynaktan derlenebildiğini doğrular (`.github/workflows/ci.yml`).
    `app-play-release.aab` (versionCode 15) yükle. R8 açık olduğu için konsol
    `mapping.txt` isteyebilir: `app\build\outputs\mapping\playRelease\mapping.txt`.
 2. **Sürüm notları** (`CHANGELOG.md` → 2.1.1, her biri ≤500 karakter):
+   - `en-US` (varsayılan dil): "Release notes (EN)" bloğu
    - `tr-TR`: "Sürüm notu (TR)" bloğu
-   - `en-US`: "Release notes (EN)" bloğu
 3. **Uygulama içeriği → Ön plan servisi izinleri**: `fgs-declaration.md`'deki
    metinle güncelle; `connectedDevice` **ve** `microphone` tiplerini seç,
    videoyu (ekran kapalıyken iki yönlü çağrı sahnesi dahil) bağla.
@@ -66,20 +72,47 @@ derleyerek kaynaktan derlenebildiğini doğrular (`.github/workflows/ci.yml`).
    `https://laserdeck-ptt.voyagerroc.workers.dev/privacy-policy` (rev. 4, Play
    sürümünün internet kullanmadığını yazıyor; siteye `npx wrangler deploy` ile
    yayınlanmalı, bkz. `DEPLOY.md`).
-7. **Mağaza girişi → Grafikler**: aşağıdaki "Görseller" bölümüne göre güncelle.
+7. **Mağaza girişi → varsayılan dil ve metinler**: aşağıdaki "Varsayılan dil:
+   en-US" bölümünü uygula, sonra **Grafikler**'i "Görseller" bölümüne göre güncelle.
 8. Tüm formlar yeşilse **incelemeye gönder**.
 9. Testçiler: 12+ testçi en az 14 gün katılımda kalmalı (kişisel hesap koşulu);
    katılım bağlantısı: `https://play.google.com/apps/testing/com.voyagerroc.laserdeck.ptt`.
+
+## Varsayılan dil: en-US (Mağaza girişi)
+
+Uygulama ilk oluşturulurken varsayılan dil Türkçe seçilmişti (Tarihçe, 1. adım).
+Hedef: **varsayılan dil İngilizce (ABD) — en-US**, Türkçe ek çeviri. Böylece
+çevirisi olmayan ülkelerde mağaza sayfası İngilizce görünür; uygulamanın yedek
+arayüz dili de İngilizcedir.
+
+1. **Büyüme → Mağaza varlığı → Ana mağaza girişi** → sağ üstte dil menüsü →
+   **Çevirileri yönet → Kendi çevirilerinizi yönetin** → **İngilizce (Amerika
+   Birleşik Devletleri) – en-US** ekle.
+2. en-US girişini `store-listing.md` → "en-US — default listing" metinleriyle
+   doldur (ad 29, kısa 71, tam ~2400 karakter) ve en-US görsellerini yükle.
+3. Aynı menüden **Çevirileri yönet → Varsayılan dili değiştir** → **en-US** seç.
+   (Konsol, yeni varsayılan dilde ad, kısa/tam açıklama ve zorunlu görseller dolu
+   değilse değişikliğe izin vermez; önce 2. adımı bitir.)
+4. tr-TR girişi çeviri olarak kalır: `store-listing.md` → "tr-TR — çeviri"
+   metinleri ve tr görselleri.
+5. Kaydet; değişiklik bir sonraki incelemeyle yayına girer.
+
+Menü adları konsol sürümüne göre biraz değişebilir; aranan şey "Manage
+translations → Change default language".
 
 ## Görseller (Mağaza girişi)
 
 Kaynak klasör: `android/play/gorseller/`
 
-| Alan | tr-TR | en-US |
+| Alan | en-US (varsayılan) | tr-TR |
 |---|---|---|
 | Uygulama simgesi (512×512) | `icon-512.png` | `icon-512.png` |
-| Öne çıkan görsel (1024×500) | `gorseller/tr/one-cikan.png` | `gorseller/en/one-cikan.png` |
-| Telefon ekran görüntüleri | `gorseller/tr/ekran-1.png` … `ekran-4.png` | `gorseller/en/ekran-1.png` … `ekran-4.png` |
+| Öne çıkan görsel (1024×500) | `gorseller/en/one-cikan.png` | `gorseller/tr/one-cikan.png` |
+| Telefon ekran görüntüleri (1080×1920) | `gorseller/en/ekran-1.png` … `ekran-4.png` | `gorseller/tr/ekran-1.png` … `ekran-4.png` |
+
+Ekran görüntüleri gerçek uygulama yakalamasıdır (emülatör, ilgili dilde arayüz);
+üstlerine yalnızca tanıtım bandı ve çerçeve eklendi. Hangi ekranların çekildiği
+ve nasıl yeniden üretileceği: `store-listing.md` → "Grafikler".
 
 `screenshot-1.png`, `screenshot-2.png` ve `feature-1024x500.png` eski
 görsellerdir; yeni yüklemede kullanılmaz.
@@ -104,7 +137,11 @@ Kategori: **İletişim** | İletişim e-postası: **erol@voyagerroctechnologies.
 ## Sonraki sürümler
 
 1. `android/app/build.gradle.kts` → `versionCode` +1, `versionName`.
-2. `CHANGELOG.md`'ye yeni bölüm (TR + EN sürüm notu).
+2. `CHANGELOG.md`'ye yeni bölüm (EN + TR sürüm notu).
+   Yeni arayüz metni eklerken: İngilizcesi `res/values/` **ve** `res/values-en/`
+   (birebir kopya), Türkçesi `res/values-tr/`. `StringResourcesTest` eksik
+   çeviriyi ve yedek dile sızan Türkçeyi yakalar. Arayüz değiştiyse ekran
+   görüntülerini yeniden çek (`assets-src/uret.py`).
 3. `:app:bundlePlayRelease` → kapalı/üretim kanalına yükle.
 4. Site (yan yükleme) dağıtımı ayrı bir zincirdir: `:app:assembleSiteRelease`,
    `surum-uret.py`, `DEPLOY.md`. Site APK'sı farklı anahtarla imzalıdır; Play

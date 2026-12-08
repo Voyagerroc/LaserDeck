@@ -188,6 +188,7 @@ class PttService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        Txt.init(this)
         createNotificationChannel()
 
         // Bluetooth'tan bagimsiz: adaptor yoksa da serit metre calissin.
@@ -195,7 +196,7 @@ class PttService : Service() {
 
         val adapter = getSystemService(BluetoothManager::class.java)?.adapter
         if (adapter == null) {
-            log("HATA: Bluetooth adaptörü bulunamadı")
+            log(Txt.of(R.string.log_no_adapter))
             return
         }
 
@@ -318,7 +319,7 @@ class PttService : Service() {
 
     fun listen() {
         goForeground()
-        log("Dinleniyor... Diğer telefonda 'Bağlan'a bas.")
+        log(Txt.of(R.string.log_listening))
         scope.launch { transport?.startServer() }
     }
 
@@ -408,7 +409,7 @@ class PttService : Service() {
             // ekran kapaninca Android 14+ mikrofonu kesiyor.
             micType = false
         }
-        log("Hat kapatıldı.")
+        log(Txt.of(R.string.log_link_closed))
         scope.launch {
             controller?.onLinkLost()
             transport?.close()
@@ -443,7 +444,7 @@ class PttService : Service() {
             }
             if (state is CallState.Active && !micType) {
                 // Mikrofon tipi yok: ekran kapaninca ses kesilebilir. Kullanici bilsin.
-                log("Uyari: cagri mikrofonu yalnizca uygulama acikken garanti")
+                log(Txt.of(R.string.log_fgs_mic_warn))
             }
         } else if (foreground && ForegroundPolicy.shouldDropMicrophone(state, micType)) {
             // Cagri bitti: mikrofon tipini birak, yalnizca connectedDevice kalsin.
@@ -584,7 +585,7 @@ class PttService : Service() {
             foreground = true
             true
         }.getOrElse {
-            log("On plan servisi baslatilamadi: ${it.message}")
+            log(Txt.of(R.string.log_fgs_start_failed, it.message))
             false
         }
     }
@@ -683,7 +684,7 @@ class PttService : Service() {
             } else {
                 @Suppress("DEPRECATION") // API 25 ve alti icin; ustunde kanal onemi gecerli
                 b.setPriority(Notification.PRIORITY_MAX)
-                log("Tam ekran cagri izni yok: cagri ust bildirim olarak gosterildi")
+                log(Txt.of(R.string.log_fsi_missing))
             }
         }
         return b.build()

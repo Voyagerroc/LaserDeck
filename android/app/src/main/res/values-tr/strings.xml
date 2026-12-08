@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      values/ ile ayni metinler (StringResourcesTest birebir denetler).
-      Neden ayri bir kopya: Turkce yalnizca nitelendirilmemis values/ icinde
-      olunca, cihaz dil listesi "Turkce, English" olan bir kullanicida Android
-      tr icin eslesen klasor bulamayip ikinci dile (values-en) geciyordu;
-      Turkce telefon Ingilizce arayuz aciyordu. Bir metni degistirirken iki
-      dosyayi birlikte guncelleyin.
+      Turkce arayuz. Varsayilan (yedek) dil Ingilizcedir: values/strings.xml.
+      Cihaz dil listesinde Turkce olan kullanici bu dosyayi gorur. Anahtar
+      kumesi ve bicim yer tutuculari values/ ile ayni olmali
+      (StringResourcesTest denetler).
     -->
     <string name="app_name">LaserDeck PTT</string>
 
@@ -250,4 +248,97 @@
     <string name="file_fallback">dosya</string>
     <string name="photo_fallback">foto</string>
     <string name="boot_prompt">&gt; HAZIR_</string>
+    <!-- sistem günlüğü ve çalışma zamanı metinleri (Txt.of) -->
+    <string name="log_radio_no_adv">Radyo: bu cihaz BLE ilanı yapamıyor</string>
+    <string name="log_radio_adv_error">Radyo: ilan hatası: %1$s</string>
+    <string name="log_radio_ext_adv_error">Radyo: genişletilmiş ilan hatası: %1$s</string>
+    <string name="log_radio_notice_no_fit">Radyo: duyuru bu cihazda sığmıyor</string>
+    <string name="log_radio_notice_shrunk">Radyo: duyuru sığmadı, sınır %1$s bayta indirildi</string>
+    <string name="log_radio_adv_start_failed">Radyo: ilan başlatılamadı (%1$s)</string>
+    <string name="log_radio_scan_error">Radyo: tarama hatası: %1$s</string>
+    <string name="log_radio_scan_start_failed">Radyo: tarama başlatılamadı (%1$s)</string>
+    <string name="log_call_frame_skipped">Çağrı çerçevesi atlandı: %1$s</string>
+    <string name="log_call_dialing">Çağrı: %1$s aranıyor</string>
+    <string name="log_call_incoming">Çağrı: %1$s arıyor</string>
+    <string name="log_call_glare">Çağrı: aynı anda arama — gelen çağrıya geçildi</string>
+    <string name="log_call_codec_failed">Çağrı codec\'i kurulamadı: %1$s</string>
+    <string name="log_call_audio_stopped">Cagri sesi durdu: %1$s</string>
+    <string name="log_call_audio_open_failed">Çağrı sesi açılamadı: %1$s</string>
+    <string name="log_call_ended_during_setup">Çağrı kurulurken sonlandı</string>
+    <string name="log_call_band_wide">geniş bant 16 kHz</string>
+    <string name="log_call_band_narrow">dar bant 8 kHz</string>
+    <string name="log_call_open">Çağrı açık (%1$s, kaynak=%2$s) — yankı:%3$s gürültü:%4$s kazanç:%5$s</string>
+    <string name="log_call_no_aec">UYARI: yankı gidericisi devrede değil, hoparlör uğultu yapabilir</string>
+    <string name="log_fx_on">var</string>
+    <string name="log_fx_off">yok</string>
+    <string name="err_audio_focus_lost">ses odagi kaybedildi (telefon gorusmesi olabilir)</string>
+    <string name="err_mic_open">mikrofon açılamadı (başka uygulama kullanıyor olabilir)</string>
+    <string name="err_mic_path_stopped">mikrofon yolu durdu</string>
+    <string name="err_playback_path_stopped">ses calma yolu durdu</string>
+    <string name="err_codec_unsupported">Desteklenmeyen codec id: %1$s</string>
+    <string name="log_msg_frame_skipped">Mesaj çerçevesi atlandı: %1$s</string>
+    <string name="log_msg_encode_failed">Mesaj kodlanamadı: %1$s</string>
+    <string name="log_chat_save_failed">Sohbet kaydedilemedi: %1$s</string>
+    <string name="log_file_frame_skipped">Dosya çerçevesi atlandı: %1$s</string>
+    <string name="log_file_unreadable">Dosya okunamadı: %1$s</string>
+    <string name="log_transfer_rejected">Aktarım kabul edilmedi: %1$s</string>
+    <string name="log_transfer_error">Aktarım hatası: %1$s</string>
+    <string name="log_photo_sent">Fotoğraf gönderildi: %1$s</string>
+    <string name="log_photo_receiving">Fotoğraf alınıyor: %1$s</string>
+    <string name="log_transfer_out_of_order">Aktarım sırası bozuldu (%1$s beklenirken %2$s)</string>
+    <string name="log_transfer_unverified">Aktarım doğrulanamadı — dosya atıldı</string>
+    <string name="log_photo_received">Fotoğraf alındı: %1$s</string>
+    <string name="log_transfer_link_lost">Hat koptu, aktarım durdu</string>
+    <string name="err_stream_open">akış açılamadı</string>
+    <string name="log_board_on_air">Duyuru yayında: %1$s</string>
+    <string name="log_board_stopped">Duyuru yayını durdu</string>
+    <string name="log_carrier_frame_skipped">Taşıyıcı çerçevesi atlandı: %1$s</string>
+    <string name="log_carrier_forwarded">Taşıyıcı: %1$s mesaj aktarıldı</string>
+    <string name="log_carrier_received">Taşıyıcı: yeni mesaj alındı (%1$s. sıçrama)</string>
+    <string name="log_tape_no_service">Şerit metre: bu cihazda konum servisi yok</string>
+    <string name="log_tape_open_failed">Şerit metre: alıcı açılamadı: %1$s</string>
+    <string name="log_tape_on">Şerit metre: uydu alıcısı açık</string>
+    <string name="log_tape_off">Şerit metre: uydu alıcısı kapalı</string>
+    <string name="log_tape_mark_a">Şerit metre A: ±%1$s m, %2$s fix, saçılım %3$s m</string>
+    <string name="log_tape_result">Şerit metre A→B: %1$s m ±%2$s m, yön %3$s°</string>
+    <string name="log_vault_frame_skipped">Kasa çerçevesi atlandı: %1$s</string>
+    <string name="log_vault_no_reply">Kasa: karşı taraf yanıt vermedi</string>
+    <string name="log_vault_proximity_failed">Kasa: yakınlık koşulu sağlanmadı, anahtar verilmedi</string>
+    <string name="log_vault_opened">Kasa açıldı</string>
+    <string name="log_vault_autolocked">Kasa kendiliğinden kilitlendi</string>
+    <string name="log_show_frame_skipped">Gösteri çerçevesi atlandı: %1$s</string>
+    <string name="log_show_clock_not_ready">Gösteri: saat eşitlemesi henüz hazır değil</string>
+    <string name="log_show_no_audio">Gösteri: bu cihazda ses dosyası seçilmedi</string>
+    <string name="log_show_audio_open_failed">Gösteri: ses dosyası açılamadı</string>
+    <string name="log_rx_frame_skipped">RX çerçeve atlandı: %1$s</string>
+    <string name="log_tx_open_failed">TX açılamadı (mikrofon meşgul olabilir): %1$s</string>
+    <string name="log_tx_started">TX: konuşma başladı (codec=%1$s)</string>
+    <string name="log_tx_mic_failed">TX: mikrofon açılamadı: %1$s</string>
+    <string name="log_tx_ended">TX: konuşma bitti</string>
+    <string name="log_rx_codec_failed">RX: codec kurulamadı: %1$s</string>
+    <string name="log_rx_started">RX: karşı taraf konuşuyor (codec=%1$s)</string>
+    <string name="log_rx_ended">RX: karşı taraf sustu</string>
+    <string name="log_pong">PONG alındı (seq=%1$s)</string>
+    <string name="log_rx_reset">RX: bağlantı koptu, alım sıfırlandı</string>
+    <string name="log_no_adapter">HATA: Bluetooth adaptörü bulunamadı</string>
+    <string name="log_listening">Dinleniyor... Diğer telefonda \'Bağlan\'a bas.</string>
+    <string name="log_link_closed">Hat kapatıldı.</string>
+    <string name="log_fgs_mic_warn">Uyari: cagri mikrofonu yalnizca uygulama acikken garanti</string>
+    <string name="log_fgs_start_failed">On plan servisi baslatilamadi: %1$s</string>
+    <string name="log_fsi_missing">Tam ekran cagri izni yok: cagri ust bildirim olarak gosterildi</string>
+    <string name="log_radar_frame_skipped">Radar çerçevesi atlandı: %1$s</string>
+    <string name="log_radar_no_handshake">Radar: el sıkışma yanıtı yok — karşı sürüm eski olabilir</string>
+    <string name="log_radar_handshake_ok">Radar: el sıkışma tamam</string>
+    <string name="log_radar_calibrated">Radar kalibre edildi: 1 m = %1$s dBm (%2$s)</string>
+    <string name="log_radar_two_way">iki yönlü</string>
+    <string name="log_radar_one_way">tek yönlü</string>
+    <string name="log_radar_diag">Radar teşhis: el-sıkışma=%1$s ilan=%2$s tarama=%3$s karşı-rapor=%4$s</string>
+    <string name="log_diag_ok">tamam</string>
+    <string name="log_diag_pending">BEKLİYOR</string>
+    <string name="log_diag_on">açık</string>
+    <string name="log_diag_off">KAPALI</string>
+    <string name="log_diag_arriving">geliyor</string>
+    <string name="log_diag_none">yok</string>
+    <string name="log_clock_frame_skipped">Saat çerçevesi atlandı: %1$s</string>
+    <string name="status_retry">Bağlantı yok — %1$ss sonra yeniden denenecek</string>
 </resources>

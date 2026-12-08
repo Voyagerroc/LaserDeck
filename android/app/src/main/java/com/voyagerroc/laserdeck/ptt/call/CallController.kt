@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.call
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.content.Context
 import android.os.PowerManager
 import com.voyagerroc.laserdeck.ptt.audio.CallAudioSession
@@ -126,7 +128,7 @@ class CallController(
         scope.launch(Dispatchers.IO) {
             transport.incoming.collect { frame ->
                 runCatching { handleIncoming(frame) }
-                    .onFailure { log("Çağrı çerçevesi atlandı: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_call_frame_skipped, it.message)) }
             }
         }
         scope.launch(Dispatchers.IO) {
@@ -151,7 +153,7 @@ class CallController(
         clearLinger()
         _controls.value = CallControls()
         setState(CallState.Dialing(peer, remoteRinging = false))
-        log("Çağrı: $peer aranıyor")
+        log(Txt.of(R.string.log_call_dialing, peer))
 
         // localCallMask() ilk çağrıda AMR-WB kodlayıcısını deneyerek ölçer;
         // bu yüzlerce ms sürebilir, arayüz iş parçacığında yapılmaz.
@@ -283,7 +285,7 @@ class CallController(
                 clearLinger()
                 _controls.value = CallControls()
                 beginRinging(peer)
-                log("Çağrı: $peer arıyor")
+                log(Txt.of(R.string.log_call_incoming, peer))
             }
 
             is CallState.Dialing -> when {
@@ -291,7 +293,7 @@ class CallController(
                 theirTiebreak > myTiebreak -> {
                     cancelTimeout()
                     beginRinging(current.peer)
-                    log("Çağrı: aynı anda arama — gelen çağrıya geçildi")
+                    log(Txt.of(R.string.log_call_glare))
                 }
                 // Eşitlik (4 milyarda bir): kimse çekilmezse ikisi de asılı kalır.
                 // Yeni bir sayı üretip daveti tazeliyoruz.
@@ -328,7 +330,7 @@ class CallController(
                 (c as? com.voyagerroc.laserdeck.ptt.audio.AmrCodec)?.prime()
             }
         }.getOrElse {
-            log("Çağrı codec'i kurulamadı: ${it.message}")
+            log(Txt.of(R.string.log_call_codec_failed, it.message))
             finish(CallState.Reason.FAILED, notifyPeer = true)
             return
         }
@@ -342,13 +344,13 @@ class CallController(
                     _remoteLevel.value = remote
                 },
                 onFatal = { sebep ->
-                    log("Cagri sesi durdu: $sebep")
+                    log(Txt.of(R.string.log_call_audio_stopped, sebep))
                     finish(CallState.Reason.FAILED, notifyPeer = true)
                 }
             ).also { it.start() }
         }.getOrElse {
             runCatching { codec.release() }
-            log("Çağrı sesi açılamadı: ${it.message}")
+            log(Txt.of(R.string.log_call_audio_open_failed, it.message))
             finish(CallState.Reason.FAILED, notifyPeer = true)
             return
         }
@@ -362,7 +364,7 @@ class CallController(
         }
         if (!stillWanted) {
             runCatching { s.stop() }
-            log("Çağrı kurulurken sonlandı")
+            log(Txt.of(R.string.log_call_ended_during_setup))
             return
         }
 
@@ -374,16 +376,16 @@ class CallController(
         s.setSpeakerphone(speakerOn)
         if (!speakerOn) acquireProximity()
 
-        val bant = if (codecId == VoiceCodec.ID_AMR_WB) "geniş bant 16 kHz" else "dar bant 8 kHz"
+        val bant = if (codecId == VoiceCodec.ID_AMR_WB) Txt.of(R.string.log_call_band_wide) else Txt.of(R.string.log_call_band_narrow)
         val fx = s.effectsReport
-        log("Çağrı açık ($bant, kaynak=${s.sourceName}) — yankı:${fx.echoCancel.tr()} gürültü:${fx.noiseSuppress.tr()} kazanç:${fx.autoGain.tr()}")
+        log(Txt.of(R.string.log_call_open, bant, s.sourceName, fx.echoCancel.tr(), fx.noiseSuppress.tr(), fx.autoGain.tr()))
         if (!fx.echoCancel) {
-            log("UYARI: yankı gidericisi devrede değil, hoparlör uğultu yapabilir")
+            log(Txt.of(R.string.log_call_no_aec))
         }
         setState(CallState.Active(peer, System.currentTimeMillis(), codecId, fx))
     }
 
-    private fun Boolean.tr() = if (this) "var" else "yok"
+    private fun Boolean.tr() = Txt.of(if (this) R.string.log_fx_on else R.string.log_fx_off)
 
     private fun queueEncoded(encoded: ByteArray) {
         if (encoded.isEmpty() || encoded.size > 255) return

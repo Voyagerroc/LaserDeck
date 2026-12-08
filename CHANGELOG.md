@@ -36,6 +36,19 @@ The Google Play version no longer checks for updates in-app and no longer reques
   "Full screen notifications" setting once.
 - R8 code and resource shrinking enabled for release builds.
 - English UI (`values-en`). Remaining hard-coded UI text moved to resources.
+- English is now the fallback language: `res/values/` holds English (with
+  `values-en/` as an exact copy so English also wins on a "Deutsch, English,
+  Türkçe" phone), Turkish moved to `res/values-tr/`. Turkish phones still get
+  Turkish; every other language gets English instead of Turkish.
+- The on-screen system log, the "retrying" link status and the audio/transfer
+  error texts were hard-coded Turkish; they are now string resources in both
+  languages (`Txt.of(...)`, 92 strings). Turkish wording is unchanged.
+- Play Store listing: en-US is the default language, tr-TR a translation
+  (`android/play/store-listing.md`). Store screenshots are now real emulator
+  captures of the app in each language (`android/play/gorseller/{en,tr}/`),
+  replacing the earlier HTML mock-ups whose phone UI was Turkish in both sets.
+- versionCode stays 15: it was never uploaded. Any vc15 AAB built before this
+  change is stale and must be rebuilt and signed from this commit.
 - CI builds the unsigned Play AAB and site APK, runs release lint for both
   flavors and fails if the Play manifest requests INTERNET. The never-running
   `.gitlab-ci.yml` was removed.

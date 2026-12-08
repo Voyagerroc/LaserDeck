@@ -225,6 +225,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Txt.init(this)
         setContentView(R.layout.activity_main)
         bindViews()
 

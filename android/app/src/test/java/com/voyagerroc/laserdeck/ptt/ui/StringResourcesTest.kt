@@ -10,12 +10,15 @@ import javax.xml.parsers.DocumentBuilderFactory
  * Dil kaynaklarinin tutarliligi. Gradle birim testleri modul klasorunden
  * (android/app) calisir; dosyalar oradan okunur.
  *
- * - values/ (varsayilan, Turkce) ile values-tr/ birebir ayni olmali: values-tr
- *   yalnizca "Turkce + English" dil listeli cihazda Ingilizceye dusmeyi
- *   onlemek icin var.
- * - values-en/ ayni anahtar kumesine sahip olmali (eksik ceviri = karisik dil).
+ * - values/ (varsayilan / yedek dil, Ingilizce) ile values-en/ birebir ayni
+ *   olmali: values-en yalnizca dil listesinde Ingilizce, Turkceden once gelen
+ *   ama birinci dili desteklenmeyen cihazda Turkceye dusmeyi onlemek icin var.
+ * - values-tr/ (Turkce) ayni anahtar kumesine sahip olmali (eksik ceviri =
+ *   karisik dil).
  * - Bicim yer tutuculari (%1$s, %2$d ...) dillerde ayni olmali; aksi halde
  *   getString(...) calisma zamaninda cokebilir.
+ * - Yedek dil gercekten Ingilizce olmali: values/ icinde Turkce harf yok,
+ *   values-tr/ icinde var.
  */
 class StringResourcesTest {
 
@@ -34,22 +37,31 @@ class StringResourcesTest {
         Regex("""%(\d+\$)?[sdf]""").findAll(s).map { it.value }.sorted().toList()
 
     @Test
-    fun turkishDefaultAndValuesTrAreIdentical() {
-        assertEquals(load("values"), load("values-tr"))
+    fun englishDefaultAndValuesEnAreIdentical() {
+        assertEquals(load("values"), load("values-en"))
     }
 
     @Test
-    fun englishHasExactlyTheSameKeys() {
-        val tr = load("values")
-        val en = load("values-en")
-        assertEquals("eksik EN: ${tr.keys - en.keys}, fazla EN: ${en.keys - tr.keys}", tr.keys, en.keys)
+    fun turkishHasExactlyTheSameKeys() {
+        val en = load("values")
+        val tr = load("values-tr")
+        assertEquals("eksik TR: ${en.keys - tr.keys}, fazla TR: ${tr.keys - en.keys}", en.keys, tr.keys)
     }
 
     @Test
     fun placeholdersMatchAcrossLanguages() {
-        val tr = load("values")
-        val en = load("values-en")
-        val bad = tr.keys.filter { placeholders(tr.getValue(it)) != placeholders(en[it].orEmpty()) }
+        val en = load("values")
+        val tr = load("values-tr")
+        val bad = en.keys.filter { placeholders(en.getValue(it)) != placeholders(tr[it].orEmpty()) }
         assertTrue("yer tutucu uyusmazligi: $bad", bad.isEmpty())
+    }
+
+    @Test
+    fun fallbackLanguageIsEnglish() {
+        val turkishLetters = Regex("[çğıöşüÇĞİÖŞÜ]")
+        val leaked = load("values").filterValues { turkishLetters.containsMatchIn(it) }.keys
+        assertTrue("values/ icinde Turkce metin: $leaked", leaked.isEmpty())
+        assertEquals("BOŞTA", load("values-tr").getValue("status_idle"))
+        assertEquals("IDLE", load("values").getValue("status_idle"))
     }
 }

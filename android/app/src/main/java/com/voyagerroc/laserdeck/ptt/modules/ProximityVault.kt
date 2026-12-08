@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.modules
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.content.Context
 import android.net.Uri
 import android.util.Base64
@@ -109,7 +111,7 @@ class ProximityVault(
         scope.launch(Dispatchers.IO) {
             transport.incoming.collect { frame ->
                 runCatching { handle(frame) }
-                    .onFailure { log("Kasa çerçevesi atlandı: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_vault_frame_skipped, it.message)) }
             }
         }
         scope.launch(Dispatchers.IO) {
@@ -143,7 +145,7 @@ class ProximityVault(
             delay(UNLOCK_TIMEOUT_MS)
             if (_state.value == State.UNLOCKING) {
                 _state.value = State.DENIED
-                log("Kasa: karşı taraf yanıt vermedi")
+                log(Txt.of(R.string.log_vault_no_reply))
             }
         }
     }
@@ -168,7 +170,7 @@ class ProximityVault(
                 // Yarıyı YALNIZCA yakınlık koşulu sağlanıyorsa ver. Bağlantının
                 // varlığı yetmez: menzilin dışındaki bir cihaz da bağlı olabilir.
                 if (!proximityOk()) {
-                    log("Kasa: yakınlık koşulu sağlanmadı, anahtar verilmedi")
+                    log(Txt.of(R.string.log_vault_proximity_failed))
                     return
                 }
                 transport.send(LinkFrame(LinkProtocol.TYPE_VAULT_HALF, 0, myHalf))
@@ -182,7 +184,7 @@ class ProximityVault(
                 _state.value = State.UNLOCKED
                 refresh()
                 armAutoLock()
-                log("Kasa açıldı")
+                log(Txt.of(R.string.log_vault_opened))
             }
         }
     }
@@ -217,7 +219,7 @@ class ProximityVault(
         autoLockJob?.cancel()
         autoLockJob = scope.launch {
             delay(AUTO_LOCK_MS)
-            log("Kasa kendiliğinden kilitlendi")
+            log(Txt.of(R.string.log_vault_autolocked))
             lock()
         }
     }

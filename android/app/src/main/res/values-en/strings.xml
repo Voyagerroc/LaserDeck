@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- English UI. Source of truth is values/strings.xml (Turkish); keep keys in sync. -->
 <resources>
+    <!--
+      Exact copy of values/strings.xml (StringResourcesTest checks it).
+      Why a copy: with English only in the unqualified values/, a device whose
+      language list is e.g. "Deutsch, English, Turkce" finds no folder for en,
+      moves on to tr and opens in Turkish. An explicit values-en/ makes English
+      win there. Edit both files together.
+    -->
     <string name="app_name">LaserDeck PTT</string>
 
     <!-- status -->
@@ -243,4 +249,97 @@
     <string name="file_fallback">file</string>
     <string name="photo_fallback">photo</string>
     <string name="boot_prompt">&gt; READY_</string>
+    <!-- system log and runtime texts (Txt.of) -->
+    <string name="log_radio_no_adv">Radio: this device cannot advertise over BLE</string>
+    <string name="log_radio_adv_error">Radio: advertising error: %1$s</string>
+    <string name="log_radio_ext_adv_error">Radio: extended advertising error: %1$s</string>
+    <string name="log_radio_notice_no_fit">Radio: the notice does not fit on this device</string>
+    <string name="log_radio_notice_shrunk">Radio: the notice did not fit, limit lowered to %1$s bytes</string>
+    <string name="log_radio_adv_start_failed">Radio: advertising could not be started (%1$s)</string>
+    <string name="log_radio_scan_error">Radio: scan error: %1$s</string>
+    <string name="log_radio_scan_start_failed">Radio: scan could not be started (%1$s)</string>
+    <string name="log_call_frame_skipped">Call frame skipped: %1$s</string>
+    <string name="log_call_dialing">Call: calling %1$s</string>
+    <string name="log_call_incoming">Call: %1$s is calling</string>
+    <string name="log_call_glare">Call: both sides called at once — switched to the incoming call</string>
+    <string name="log_call_codec_failed">Call codec could not be set up: %1$s</string>
+    <string name="log_call_audio_stopped">Call audio stopped: %1$s</string>
+    <string name="log_call_audio_open_failed">Call audio could not be opened: %1$s</string>
+    <string name="log_call_ended_during_setup">Call ended while being set up</string>
+    <string name="log_call_band_wide">wideband 16 kHz</string>
+    <string name="log_call_band_narrow">narrowband 8 kHz</string>
+    <string name="log_call_open">Call open (%1$s, source=%2$s) — echo:%3$s noise:%4$s gain:%5$s</string>
+    <string name="log_call_no_aec">WARNING: the echo canceller is not active, the speaker may howl</string>
+    <string name="log_fx_on">on</string>
+    <string name="log_fx_off">off</string>
+    <string name="err_audio_focus_lost">audio focus lost (possibly a phone call)</string>
+    <string name="err_mic_open">microphone could not be opened (another app may be using it)</string>
+    <string name="err_mic_path_stopped">microphone path stopped</string>
+    <string name="err_playback_path_stopped">audio playback path stopped</string>
+    <string name="err_codec_unsupported">Unsupported codec id: %1$s</string>
+    <string name="log_msg_frame_skipped">Message frame skipped: %1$s</string>
+    <string name="log_msg_encode_failed">Message could not be encoded: %1$s</string>
+    <string name="log_chat_save_failed">Chat could not be saved: %1$s</string>
+    <string name="log_file_frame_skipped">File frame skipped: %1$s</string>
+    <string name="log_file_unreadable">File could not be read: %1$s</string>
+    <string name="log_transfer_rejected">Transfer was not accepted: %1$s</string>
+    <string name="log_transfer_error">Transfer error: %1$s</string>
+    <string name="log_photo_sent">Photo sent: %1$s</string>
+    <string name="log_photo_receiving">Receiving photo: %1$s</string>
+    <string name="log_transfer_out_of_order">Transfer out of order (expected %1$s, got %2$s)</string>
+    <string name="log_transfer_unverified">Transfer could not be verified — file discarded</string>
+    <string name="log_photo_received">Photo received: %1$s</string>
+    <string name="log_transfer_link_lost">Link dropped, transfer stopped</string>
+    <string name="err_stream_open">stream could not be opened</string>
+    <string name="log_board_on_air">Notice on air: %1$s</string>
+    <string name="log_board_stopped">Notice broadcast stopped</string>
+    <string name="log_carrier_frame_skipped">Carrier frame skipped: %1$s</string>
+    <string name="log_carrier_forwarded">Carrier: %1$s message(s) handed over</string>
+    <string name="log_carrier_received">Carrier: new message received (hop %1$s)</string>
+    <string name="log_tape_no_service">Tape measure: no location service on this device</string>
+    <string name="log_tape_open_failed">Tape measure: receiver could not be started: %1$s</string>
+    <string name="log_tape_on">Tape measure: satellite receiver on</string>
+    <string name="log_tape_off">Tape measure: satellite receiver off</string>
+    <string name="log_tape_mark_a">Tape measure A: ±%1$s m, %2$s fixes, scatter %3$s m</string>
+    <string name="log_tape_result">Tape measure A→B: %1$s m ±%2$s m, bearing %3$s°</string>
+    <string name="log_vault_frame_skipped">Vault frame skipped: %1$s</string>
+    <string name="log_vault_no_reply">Vault: the other side did not respond</string>
+    <string name="log_vault_proximity_failed">Vault: proximity condition not met, key withheld</string>
+    <string name="log_vault_opened">Vault unlocked</string>
+    <string name="log_vault_autolocked">Vault locked itself</string>
+    <string name="log_show_frame_skipped">Show frame skipped: %1$s</string>
+    <string name="log_show_clock_not_ready">Show: clock sync is not ready yet</string>
+    <string name="log_show_no_audio">Show: no audio file selected on this device</string>
+    <string name="log_show_audio_open_failed">Show: audio file could not be opened</string>
+    <string name="log_rx_frame_skipped">RX frame skipped: %1$s</string>
+    <string name="log_tx_open_failed">TX could not start (the microphone may be busy): %1$s</string>
+    <string name="log_tx_started">TX: talk started (codec=%1$s)</string>
+    <string name="log_tx_mic_failed">TX: microphone could not be opened: %1$s</string>
+    <string name="log_tx_ended">TX: talk ended</string>
+    <string name="log_rx_codec_failed">RX: codec could not be set up: %1$s</string>
+    <string name="log_rx_started">RX: the other side is talking (codec=%1$s)</string>
+    <string name="log_rx_ended">RX: the other side stopped talking</string>
+    <string name="log_pong">PONG received (seq=%1$s)</string>
+    <string name="log_rx_reset">RX: link dropped, receive reset</string>
+    <string name="log_no_adapter">ERROR: Bluetooth adapter not found</string>
+    <string name="log_listening">Waiting… Tap CONNECT on the other phone.</string>
+    <string name="log_link_closed">Link closed.</string>
+    <string name="log_fgs_mic_warn">Warning: the call microphone is only guaranteed while the app is open</string>
+    <string name="log_fgs_start_failed">Foreground service could not be started: %1$s</string>
+    <string name="log_fsi_missing">No full-screen call permission: the call was shown as a heads-up notification</string>
+    <string name="log_radar_frame_skipped">Radar frame skipped: %1$s</string>
+    <string name="log_radar_no_handshake">Radar: no handshake reply — the other side may be running an older version</string>
+    <string name="log_radar_handshake_ok">Radar: handshake complete</string>
+    <string name="log_radar_calibrated">Radar calibrated: 1 m = %1$s dBm (%2$s)</string>
+    <string name="log_radar_two_way">two-way</string>
+    <string name="log_radar_one_way">one-way</string>
+    <string name="log_radar_diag">Radar diagnostics: handshake=%1$s advertising=%2$s scan=%3$s peer-report=%4$s</string>
+    <string name="log_diag_ok">ok</string>
+    <string name="log_diag_pending">PENDING</string>
+    <string name="log_diag_on">on</string>
+    <string name="log_diag_off">OFF</string>
+    <string name="log_diag_arriving">arriving</string>
+    <string name="log_diag_none">none</string>
+    <string name="log_clock_frame_skipped">Clock frame skipped: %1$s</string>
+    <string name="status_retry">No link — retrying in %1$ss</string>
 </resources>

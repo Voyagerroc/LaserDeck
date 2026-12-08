@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.files
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
@@ -113,7 +115,7 @@ class FileTransferManager(
         scope.launch(Dispatchers.IO) {
             transport.incoming.collect { frame ->
                 runCatching { handleIncoming(frame) }
-                    .onFailure { log("Dosya çerçevesi atlandı: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_file_frame_skipped, it.message)) }
             }
         }
         scope.launch(Dispatchers.IO) {
@@ -155,7 +157,7 @@ class FileTransferManager(
     private fun runOutgoing(job: OutgoingJob) {
         val sha = runCatching { digestOf(job.uri) }.getOrNull()
         if (sha == null) {
-            log("Dosya okunamadı: ${job.name}")
+            log(Txt.of(R.string.log_file_unreadable, job.name))
             finishOutgoing(job, Transfer.State.FAILED)
             return
         }
@@ -177,14 +179,14 @@ class FileTransferManager(
             Thread.sleep(100)
         }
         if (!job.accepted || job.cancelled) {
-            log("Aktarım kabul edilmedi: ${job.name}")
+            log(Txt.of(R.string.log_transfer_rejected, job.name))
             finishOutgoing(job, Transfer.State.CANCELLED)
             return
         }
 
         emit(job, Transfer.State.RUNNING)
         val ok = runCatching { streamChunks(job) }.getOrElse {
-            log("Aktarım hatası: ${it.message}")
+            log(Txt.of(R.string.log_transfer_error, it.message))
             false
         }
 
@@ -195,7 +197,7 @@ class FileTransferManager(
         }
         transport.send(LinkFrame(LinkProtocol.TYPE_FILE_DONE, 0, intBytes(job.id)))
         finishOutgoing(job, Transfer.State.COMPLETE)
-        log("Fotoğraf gönderildi: ${job.name}")
+        log(Txt.of(R.string.log_photo_sent, job.name))
     }
 
     private fun streamChunks(job: OutgoingJob): Boolean {
@@ -303,7 +305,7 @@ class FileTransferManager(
         synchronized(lock) { incoming = job }
         emitIncoming(job, Transfer.State.RUNNING)
         transport.send(LinkFrame(LinkProtocol.TYPE_FILE_ACCEPT, 0, intBytes(id)))
-        log("Fotoğraf alınıyor: ${job.name}")
+        log(Txt.of(R.string.log_photo_receiving, job.name))
     }
 
     private fun onChunk(payload: ByteArray) {
@@ -315,7 +317,7 @@ class FileTransferManager(
         // RFCOMM sıralı teslim garanti ediyor; sıra atlamışsa bir şey bozulmuş
         // demektir ve dosyayı sessizce yanlış yazmaktansa iptal etmek doğru.
         if (seq != job.nextSeq) {
-            log("Aktarım sırası bozuldu (${job.nextSeq} beklenirken $seq)")
+            log(Txt.of(R.string.log_transfer_out_of_order, job.nextSeq, seq))
             sendCancel(id, CANCEL_CORRUPT)
             abortIncoming(id, Transfer.State.FAILED)
             return
@@ -345,7 +347,7 @@ class FileTransferManager(
         // Bit birebir aynılık ispatlanmalı: özet tutmuyorsa dosya çöp.
         val actual = job.digest.digest()
         if (!TransferIntegrity.verify(job.sha, actual)) {
-            log("Aktarım doğrulanamadı — dosya atıldı")
+            log(Txt.of(R.string.log_transfer_unverified))
             runCatching { job.temp.delete() }
             synchronized(lock) { incoming = null }
             emitIncoming(job, Transfer.State.FAILED)
@@ -367,7 +369,7 @@ class FileTransferManager(
         )
         onProgress(done)
         onReceived(done)
-        log("Fotoğraf alındı: ${job.name}")
+        log(Txt.of(R.string.log_photo_received, job.name))
     }
 
     /**
@@ -418,7 +420,7 @@ class FileTransferManager(
         inc?.let { abortIncoming(it.id, Transfer.State.CANCELLED) }
         // Yalnizca gercekten suren bir aktarim kesildiyse yaz: hat hic
         // kurulmamisken (uygulama acilisi) "hat koptu" diye yanlis kayit dusuyordu.
-        if (reason == CANCEL_LINK && (out != null || inc != null)) log("Hat koptu, aktarım durdu")
+        if (reason == CANCEL_LINK && (out != null || inc != null)) log(Txt.of(R.string.log_transfer_link_lost))
     }
 
     // ---------- yardımcılar ----------
@@ -436,7 +438,7 @@ class FileTransferManager(
 
     private fun digestOf(uri: Uri): ByteArray =
         context.contentResolver.openInputStream(uri)?.use { TransferIntegrity.sha256(it) }
-            ?: throw IllegalStateException("akış açılamadı")
+            ?: throw IllegalStateException(Txt.of(R.string.err_stream_open))
 
     private fun sendCancel(id: Int, reason: Int) {
         transport.send(

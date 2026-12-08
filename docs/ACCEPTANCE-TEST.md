@@ -37,6 +37,9 @@ Mark each line **PASS / FAIL / N/A** and add a note for every FAIL.
       internet / network access** and no update banner ever appears.
 - [ ] Phone language English → UI in English; Turkish → UI in Turkish.
       Also: languages "Türkçe, English" (Turkish first) → UI must be Turkish.
+      Any other single language (e.g. Deutsch) → English, the fallback; so
+      does "Deutsch, English, Türkçe". The SYSTEM LOG lines follow the same
+      language as the rest of the UI.
 - [ ] Tap **v2.1.1 [i]** (top right) → About: version, contact, **PRIVACY
       POLICY** opens the browser, **PERMISSIONS** opens app settings.
 - [ ] No paired device → **CONNECT** shows "No paired device" with

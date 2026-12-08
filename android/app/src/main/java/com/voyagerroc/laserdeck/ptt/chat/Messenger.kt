@@ -1,5 +1,7 @@
 package com.voyagerroc.laserdeck.ptt.chat
 
+import com.voyagerroc.laserdeck.ptt.R
+import com.voyagerroc.laserdeck.ptt.Txt
 import com.voyagerroc.laserdeck.ptt.protocol.LinkFrame
 import com.voyagerroc.laserdeck.ptt.protocol.LinkProtocol
 import com.voyagerroc.laserdeck.ptt.transport.FrameTransport
@@ -105,7 +107,7 @@ class Messenger(
         scope.launch(io) {
             transport.incoming.collect { frame ->
                 runCatching { handleIncoming(frame) }
-                    .onFailure { log("Mesaj çerçevesi atlandı: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_msg_frame_skipped, it.message)) }
             }
         }
         scope.launch(io) {
@@ -237,7 +239,7 @@ class Messenger(
             // Deneme zamanını yine de işaretle: aksi halde yeniden gönderim
             // döngüsü bu mesajı her 3 saniyede bir sonsuza dek deniyordu.
             synchronized(lock) { lastAttempt[msg.id] = System.currentTimeMillis() }
-            log("Mesaj kodlanamadı: ${it.message}")
+            log(Txt.of(R.string.log_msg_encode_failed, it.message))
             return
         }
         transport.send(LinkFrame(LinkProtocol.TYPE_TEXT, msg.id and 0xFFFF, payload))
@@ -363,7 +365,7 @@ class Messenger(
             saveExecutor.execute {
                 val snap = pendingSaves.remove(address) ?: return@execute
                 runCatching { store.save(address, snap) }
-                    .onFailure { log("Sohbet kaydedilemedi: ${it.message}") }
+                    .onFailure { log(Txt.of(R.string.log_chat_save_failed, it.message)) }
             }
         }
     }

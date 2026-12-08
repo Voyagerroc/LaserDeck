@@ -13,7 +13,7 @@ Push-to-talk, voice calls, messages and photos between two nearby Android phones
   <img src="docs/assets/laserdeck-screens-light.webp" alt="Three real LaserDeck 2.1.0 screens: walkie-talkie tab, messages tab and modules tab showing the GPS tape measure, all idle." width="100%">
 </picture>
 
-*Real emulator screenshots (2.1.0 debug build, no second phone connected); only frames and labels were added. The app UI is in Turkish and English (follows the phone language) with a single fixed dark theme. Store graphics under `android/play/` are designed artwork, not device captures. Before/after captures of the 2.1.1 UI changes (permission prompts, About dialog, readable version label and hints) are in [docs/ux/](docs/ux/README.md).*
+*Real emulator screenshots (2.1.0 debug build, no second phone connected); only frames and labels were added. The app UI is in English and Turkish (it follows the phone language; English is the fallback for every other language) with a single fixed dark theme. The Play Store listing's default language is en-US, with a tr-TR translation. Store screenshots under `android/play/gorseller/` are real emulator captures in the matching language with a caption band added; the feature graphic and icon are designed artwork. Before/after captures of the 2.1.1 UI changes (permission prompts, About dialog, readable version label and hints) are in [docs/ux/](docs/ux/README.md).*
 
 ## What it does
 
